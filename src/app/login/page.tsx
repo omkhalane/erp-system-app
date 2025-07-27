@@ -48,7 +48,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 function LoginPageInternal() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const plan = searchParams.get('plan') || 'free'
+  let plan = searchParams.get('plan') || 'free'
   
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
@@ -76,6 +76,11 @@ function LoginPageInternal() {
 
   const handleLogin = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    if (email.startsWith('starter')) plan = 'starter';
+    else if (email.startsWith('pro')) plan = 'pro';
+    else if (email.startsWith('enterprise')) plan = 'enterprise';
+    else plan = 'free';
+    
     router.push(`/dashboard?plan=${plan}`);
   }
 
