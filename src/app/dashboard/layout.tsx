@@ -49,7 +49,9 @@ const SubscriptionTiers = () => {
                             <h4 className="font-semibold text-sm">{plan.name}</h4>
                             <p className="text-lg font-bold">${plan.price}<span className="text-xs font-normal text-muted-foreground">/mo</span></p>
                         </div>
-                        <Button size="sm" variant={plan.popular ? 'default' : 'outline'}>Choose</Button>
+                        <Button size="sm" variant={plan.popular ? 'default' : 'outline'} asChild>
+                            <Link href="/dashboard/profile">Choose</Link>
+                        </Button>
                     </div>
                 </Card>
             ))}
