@@ -39,7 +39,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Badge } from "@/components/ui/badge";
 
-function UpgradeCard() {
+function UpgradeCard({ plan }: { plan: string }) {
     return (
         <Card>
             <CardHeader className="p-4">
@@ -50,7 +50,7 @@ function UpgradeCard() {
             </CardHeader>
             <CardContent className="p-4 pt-0">
                 <Button size="sm" className="w-full" asChild>
-                    <Link href="/dashboard/upgrade">
+                    <Link href={`/dashboard/upgrade?plan=${plan}`}>
                         <Sparkles className="mr-2 h-4 w-4" />
                         Upgrade
                     </Link>
@@ -117,7 +117,7 @@ function DashboardLayoutInternal({
       case 'enterprise':
         return <EnterpriseSubscriptionCard />;
       default:
-        return <UpgradeCard />;
+        return <UpgradeCard plan={plan} />;
     }
   }
 

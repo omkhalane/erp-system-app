@@ -1,12 +1,15 @@
 
+'use client'
 
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, Terminal } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import React from 'react';
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Terminal } from "lucide-react";
 
 const plans = [
   {
@@ -22,6 +25,7 @@ const plans = [
     ],
     popular: false,
     paymentLink: "https://rzp.io/rzp/8lCjiWC",
+    planKey: 'starter',
   },
   {
     name: "Pro",
@@ -38,6 +42,7 @@ const plans = [
     ],
     popular: true,
     paymentLink: "https://rzp.io/rzp/uDbxVAhN",
+    planKey: 'pro',
   },
   {
     name: "Enterprise",
@@ -53,10 +58,32 @@ const plans = [
     ],
     popular: false,
     paymentLink: "https://rzp.io/rzp/Q6GTJRl",
+    planKey: 'enterprise',
   },
 ];
 
-export default function UpgradePage() {
+function UpgradePageInternal() {
+  const searchParams = useSearchParams()
+  const currentPlan = searchParams.get('plan') || 'free';
+
+  const getAlertContent = () => {
+    if (currentPlan === 'free') {
+      return {
+        title: "You are currently on the Free plan.",
+        description: "We recommend the Pro plan for the best experience and to unlock all features."
+      }
+    }
+    if (currentPlan === 'starter') {
+       return {
+        title: "You are currently on the Starter plan.",
+        description: "Upgrade to Pro to unlock HR, Accounting and AI features."
+      }
+    }
+    return null;
+  }
+
+  const alertContent = getAlertContent();
+
   return (
     <div className="flex flex-col items-center">
       <div className="text-center mb-12">
@@ -68,13 +95,13 @@ export default function UpgradePage() {
         </p>
       </div>
 
-       <Alert className="max-w-2xl mb-8">
+       {alertContent && <Alert className="max-w-2xl mb-8">
             <Terminal className="h-4 w-4" />
-            <AlertTitle>You are currently on the Free plan.</AlertTitle>
+            <AlertTitle>{alertContent.title}</AlertTitle>
             <AlertDescription>
-               We recommend the <strong>Pro plan</strong> for the best experience and to unlock all features.
+               <span dangerouslySetInnerHTML={{ __html: alertContent.description }} />
             </AlertDescription>
-        </Alert>
+        </Alert>}
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-7xl">
         {plans.map((plan) => (
@@ -83,6 +110,7 @@ export default function UpgradePage() {
             className={cn(
               "flex flex-col rounded-xl transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
               plan.popular ? "border-2 border-primary shadow-primary/20 shadow-lg" : "border",
+              plan.planKey === currentPlan ? "border-2 border-primary/50" : ""
             )}
           >
             {plan.popular && (
@@ -90,12 +118,17 @@ export default function UpgradePage() {
                 POPULAR
               </div>
             )}
+            {plan.planKey === currentPlan && (
+                <div className="absolute top-0 left-0 bg-secondary text-secondary-foreground text-xs font-bold px-4 py-1 rounded-br-lg z-20">
+                    CURRENT PLAN
+                </div>
+            )}
             <div className={cn(
                 "absolute inset-0 opacity-10 blur-3xl",
                 plan.popular ? "bg-primary/50" : "bg-accent/50"
             )}></div>
 
-            <CardHeader className="relative z-10">
+            <CardHeader className="relative z-10 pt-12">
               <CardTitle className="text-2xl font-headline">{plan.name}</CardTitle>
               <CardDescription>{plan.description}</CardDescription>
             </CardHeader>
@@ -118,9 +151,10 @@ export default function UpgradePage() {
                     className="w-full text-lg py-6"
                     variant={plan.popular ? "default" : "outline"}
                     asChild
+                    disabled={plan.planKey === currentPlan}
                 >
                   <Link href={plan.paymentLink || "#"} target="_blank">
-                    {`Choose ${plan.name}`}
+                    {plan.planKey === currentPlan ? "Current Plan" : `Choose ${plan.name}`}
                   </Link>
                 </Button>
             </CardFooter>
@@ -132,4 +166,13 @@ export default function UpgradePage() {
       </div>
     </div>
   );
+}
+
+
+export default function UpgradePage() {
+  return (
+    <React.Suspense fallback={<div>Loading...</div>}>
+      <UpgradePageInternal />
+    </React.Suspense>
+  )
 }
