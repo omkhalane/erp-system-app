@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { Badge } from "@/components/ui/badge";
 
 function UpgradeCard() {
     return (
@@ -129,6 +130,7 @@ function DashboardLayoutInternal({
               <Users className="h-6 w-6 text-primary" />
               <span>erp.io</span>
             </Link>
+            <Badge variant="outline" className="ml-2 capitalize">{plan}</Badge>
           </div>
           <div className="flex-1">
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">

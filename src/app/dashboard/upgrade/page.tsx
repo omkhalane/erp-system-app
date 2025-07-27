@@ -119,7 +119,7 @@ export default function UpgradePage() {
                     variant={plan.popular ? "default" : "outline"}
                     asChild
                 >
-                  <Link href={plan.paymentLink || "#"}>
+                  <Link href={plan.paymentLink || "#"} target="_blank">
                     {`Choose ${plan.name}`}
                   </Link>
                 </Button>
