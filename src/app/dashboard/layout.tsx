@@ -111,13 +111,16 @@ function DashboardLayoutInternal({
   children: React.ReactNode
 }) {
   const router = useRouter()
-  const { user } = useAuth()
+  const { user, isDemoUser, profile, loading } = useAuth()
   
   useEffect(() => {
-    if (!user) {
+    if (!loading && !user) {
       router.push('/login');
     }
-  }, [user, router]);
+    if (!loading && user && !isDemoUser && !profile) {
+      router.push('/dashboard/profile');
+    }
+  }, [user, profile, isDemoUser, loading, router]);
   
   const handleLogout = async () => {
     await signOut(auth)
@@ -128,6 +131,8 @@ function DashboardLayoutInternal({
     if (user?.email?.startsWith('pro')) return 'pro';
     if (user?.email?.startsWith('enterprise')) return 'enterprise';
     if (user?.email?.startsWith('starter')) return 'starter';
+    // New users start on a free plan
+    if (user && !isDemoUser) return 'free'; 
     return 'free';
   }
 
@@ -150,7 +155,7 @@ function DashboardLayoutInternal({
     return <UpgradeCard plan="free" />;
   }
 
-  if (!user) {
+  if (loading || (!user) || (user && !isDemoUser && !profile && router.pathname !== '/dashboard/profile')) {
     return null; // or a loading spinner
   }
 

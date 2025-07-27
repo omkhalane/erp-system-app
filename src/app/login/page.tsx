@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label"
 import { Users, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast";
 import { auth } from "@/lib/firebase";
+import { useAuth } from "@/hooks/use-auth";
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -49,16 +50,31 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
 }
 
+const demoUsers = ["starter@erp.io", "pro@erp.io", "enterprise@erp.io"];
+
 export default function LoginPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
+  const { setDemoUser } = useAuth();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
+
+    if (demoUsers.includes(email)) {
+        // For demo users, we bypass Firebase Auth and set a demo user object
+        setDemoUser({
+            uid: email, // Use email as a unique ID for demo users
+            email: email,
+            displayName: email.split('@')[0],
+        });
+        router.push(`/dashboard`);
+        return;
+    }
+
     try {
       await signInWithEmailAndPassword(auth, email, password)
       router.push(`/dashboard`)
@@ -145,7 +161,7 @@ export default function LoginPage() {
                 {loading ? <Loader2 className="animate-spin" /> : "Login"}
             </Button>
             <div className="text-center text-sm text-muted-foreground">
-                Use <code className="font-mono">starter@erp.io</code>, <code className="font-mono">pro@erp.io</code>, or <code className="font-mono">enterprise@erp.io</code> for demo access.
+                Use a demo account (e.g. starter@erp.io) with any password.
             </div>
           </form>
            <Button variant="outline" className="w-full mt-4" disabled={loading} onClick={handleGoogleLogin}>
