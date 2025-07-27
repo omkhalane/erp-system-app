@@ -46,6 +46,26 @@ const plans = [
   },
 ];
 
+function RazorpayIcon() {
+    return (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M5.21484 12.8389L10.7424 12.8389L8.33968 16.6373L5.21484 12.8389Z" fill="white"/>
+        <path d="M12.1982 5.3623L5.21289 17.5H9.2996L14.7749 8.23932L12.1982 5.3623Z" fill="url(#paint0_linear_1_2)"/>
+        <path d="M11.7588 5.3623L14.7749 8.23932L18.7882 17.5H14.7015L11.7588 5.3623Z" fill="url(#paint1_linear_1_2)"/>
+        <defs>
+        <linearGradient id="paint0_linear_1_2" x1="9.9939" y1="5.3623" x2="9.9939" y2="17.5" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#528FF0"/>
+        <stop offset="1" stopColor="#486AB7"/>
+        </linearGradient>
+        <linearGradient id="paint1_linear_1_2" x1="15.2735" y1="5.3623" x2="15.2735" y2="17.5" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#528FF0"/>
+        <stop offset="1" stopColor="#6499F2"/>
+        </linearGradient>
+        </defs>
+      </svg>
+    )
+}
+
 export default function UpgradePage() {
   return (
     <div className="flex flex-col items-center">
@@ -95,16 +115,26 @@ export default function UpgradePage() {
                 ))}
               </ul>
             </CardContent>
-            <CardFooter className="mt-auto relative z-10">
-              <Button
-                className="w-full text-lg py-6"
-                variant={plan.popular ? "default" : "outline"}
-              >
-                Choose {plan.name}
+            <CardFooter className="mt-auto relative z-10 flex flex-col gap-2">
+                <Button
+                    className="w-full text-lg py-6"
+                    variant={plan.popular ? "default" : "outline"}
+                >
+                    Choose {plan.name}
+                </Button>
+                <Button
+                    className="w-full text-lg py-6 bg-[#528FF0] hover:bg-[#486AB7] text-white"
+                >
+                    <RazorpayIcon />
+                    Pay with Razorpay
               </Button>
             </CardFooter>
           </Card>
         ))}
+      </div>
+       <div className="mt-8 text-center text-sm text-muted-foreground">
+        {/* Placeholder for Razorpay script loading */}
+        <p>Secure payments powered by Razorpay.</p>
       </div>
     </div>
   );
