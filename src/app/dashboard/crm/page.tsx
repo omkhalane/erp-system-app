@@ -1,4 +1,4 @@
-import { MoreHorizontal, PlusCircle, BrainCircuit } from "lucide-react"
+import { MoreHorizontal, PlusCircle } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -24,7 +24,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { RecommendDialog } from "@/components/crm/recommend-dialog"
 
 const leads = [
   {
@@ -126,7 +125,6 @@ export default function CRMPage() {
                   <TableCell className="hidden md:table-cell">{lead.lastContact}</TableCell>
                   <TableCell>
                     <div className="flex items-center justify-end gap-2">
-                      <RecommendDialog lead={lead} />
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
