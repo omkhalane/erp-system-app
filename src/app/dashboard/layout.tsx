@@ -10,6 +10,7 @@ import {
   Target,
   Users,
   Warehouse,
+  Check
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter
 } from "@/components/ui/card"
 import {
   DropdownMenu,
@@ -30,6 +32,30 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
+
+const SubscriptionTiers = () => {
+    const plans = [
+      { name: "Starter", price: 20, features: ["Basic Analytics", "Up to 100 invoices", "Email Support"] },
+      { name: "Pro", price: 69, features: ["Advanced Analytics", "Unlimited Invoices", "Priority Support", "CRM Integration"], popular: true },
+      { name: "Enterprise", price: 150, features: ["All Pro Features", "Dedicated Account Manager", "Custom Integrations"] }
+    ];
+
+    return (
+        <div className="space-y-2">
+            {plans.map(plan => (
+                <Card key={plan.name} className={`p-2 ${plan.popular ? 'border-primary' : ''}`}>
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <h4 className="font-semibold text-sm">{plan.name}</h4>
+                            <p className="text-lg font-bold">${plan.price}<span className="text-xs font-normal text-muted-foreground">/mo</span></p>
+                        </div>
+                        <Button size="sm" variant={plan.popular ? 'default' : 'outline'}>Choose</Button>
+                    </div>
+                </Card>
+            ))}
+        </div>
+    )
+}
 
 export default function DashboardLayout({
   children,
@@ -74,14 +100,11 @@ export default function DashboardLayout({
               <CardHeader className="p-2 pt-0 md:p-4">
                 <CardTitle className="font-headline text-lg">Upgrade to Pro</CardTitle>
                 <CardDescription>
-                  Unlock all features and get unlimited access to our support
-                  team.
+                  Unlock more features and get dedicated support.
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <Button size="sm" className="w-full">
-                  Upgrade
-                </Button>
+                <SubscriptionTiers />
               </CardContent>
             </Card>
           </div>
@@ -125,14 +148,11 @@ export default function DashboardLayout({
                   <CardHeader>
                     <CardTitle className="font-headline">Upgrade to Pro</CardTitle>
                     <CardDescription>
-                      Unlock all features and get unlimited access to our
-                      support team.
+                      Unlock more features and get dedicated support.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Button size="sm" className="w-full">
-                      Upgrade
-                    </Button>
+                    <SubscriptionTiers />
                   </CardContent>
                 </Card>
               </div>
