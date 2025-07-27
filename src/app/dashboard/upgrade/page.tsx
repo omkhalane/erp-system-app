@@ -1,7 +1,8 @@
 
+
 'use client'
 
-import { Check, Sparkles, Terminal } from "lucide-react";
+import { Check, Sparkles, Terminal, ArrowUpCircle } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import React from 'react';
@@ -67,19 +68,26 @@ function UpgradePageInternal() {
   const currentPlan = searchParams.get('plan') || 'free';
 
   const getAlertContent = () => {
-    if (currentPlan === 'free') {
-      return {
-        title: "You are currently on the Free plan.",
-        description: "We recommend the Pro plan for the best experience and to unlock all features."
-      }
+    switch(currentPlan) {
+      case 'free':
+        return {
+          title: "You are currently on the Free plan.",
+          description: "We recommend the <b>Pro plan</b> for the best experience and to unlock all features."
+        }
+      case 'starter':
+         return {
+          title: "You are currently on the Starter plan.",
+          description: "Upgrade to <b>Pro</b> to unlock HR, Accounting and AI features."
+        }
+      case 'pro':
+        return {
+            title: "You are currently on the Pro plan.",
+            description: "Upgrade to <b>Enterprise</b> for a dedicated account manager and custom integrations.",
+            icon: ArrowUpCircle
+        }
+      default:
+        return null;
     }
-    if (currentPlan === 'starter') {
-       return {
-        title: "You are currently on the Starter plan.",
-        description: "Upgrade to Pro to unlock HR, Accounting and AI features."
-      }
-    }
-    return null;
   }
 
   const alertContent = getAlertContent();
@@ -95,8 +103,8 @@ function UpgradePageInternal() {
         </p>
       </div>
 
-       {alertContent && <Alert className="max-w-2xl mb-8">
-            <Terminal className="h-4 w-4" />
+       {alertContent && (currentPlan !== 'enterprise') && <Alert className="max-w-2xl mb-8">
+            {alertContent.icon ? <alertContent.icon className="h-4 w-4" /> : <Terminal className="h-4 w-4" />}
             <AlertTitle>{alertContent.title}</AlertTitle>
             <AlertDescription>
                <span dangerouslySetInnerHTML={{ __html: alertContent.description }} />
@@ -110,7 +118,8 @@ function UpgradePageInternal() {
             className={cn(
               "flex flex-col rounded-xl transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
               plan.popular ? "border-2 border-primary shadow-primary/20 shadow-lg" : "border",
-              plan.planKey === currentPlan ? "border-2 border-primary/50" : ""
+              plan.planKey === currentPlan ? "border-2 border-primary/50" : "",
+              currentPlan === 'enterprise' && plan.planKey !== 'enterprise' ? 'opacity-60' : ''
             )}
           >
             {plan.popular && (
@@ -151,7 +160,7 @@ function UpgradePageInternal() {
                     className="w-full text-lg py-6"
                     variant={plan.popular ? "default" : "outline"}
                     asChild
-                    disabled={plan.planKey === currentPlan}
+                    disabled={plan.planKey === currentPlan || (currentPlan === 'pro' && plan.planKey === 'starter') || (currentPlan === 'enterprise' && plan.planKey !== 'enterprise')}
                 >
                   <Link href={plan.paymentLink || "#"} target="_blank">
                     {plan.planKey === currentPlan ? "Current Plan" : `Choose ${plan.name}`}

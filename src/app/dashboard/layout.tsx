@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import Link from "next/link"
@@ -16,7 +17,8 @@ import {
   Users,
   Warehouse,
   Check,
-  Sparkles
+  Sparkles,
+  ArrowUpCircle
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -60,18 +62,26 @@ function UpgradeCard({ plan }: { plan: string }) {
     )
 }
 
-function ProSubscriptionCard() {
+function ProSubscriptionCard({ plan }: { plan: string }) {
     return (
         <Card className="bg-primary/5 border-primary/20">
-            <CardHeader className="p-4">
+            <CardHeader className="p-4 pb-2">
                 <CardTitle className="font-headline text-lg flex items-center gap-2">
                     <Sparkles className="h-5 w-5 text-primary" />
                     Pro Plan Active
                 </CardTitle>
                 <CardDescription>
-                    You have access to all features. Your plan renews in 25 days.
+                    You have access to all Pro features.
                 </CardDescription>
             </CardHeader>
+            <CardContent className="p-4 pt-0">
+                 <Button size="sm" className="w-full" asChild>
+                    <Link href={`/dashboard/upgrade?plan=${plan}`}>
+                        <ArrowUpCircle className="mr-2 h-4 w-4" />
+                        Upgrade to Enterprise
+                    </Link>
+                </Button>
+            </CardContent>
         </Card>
     )
 }
@@ -113,7 +123,7 @@ function DashboardLayoutInternal({
   const renderSubscriptionCard = () => {
     switch (plan) {
       case 'pro':
-        return <ProSubscriptionCard />;
+        return <ProSubscriptionCard plan={plan} />;
       case 'enterprise':
         return <EnterpriseSubscriptionCard />;
       default:
