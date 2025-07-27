@@ -118,10 +118,12 @@ function DashboardLayoutInternal({
     if (!loading && !user) {
       router.push('/login');
     }
-    if (!loading && user && !isDemoUser && !profile) {
+    // If the user is loaded, not a demo user, and has no profile,
+    // force them to the profile page.
+    if (!loading && user && !isDemoUser && !profile && pathname !== '/dashboard/profile') {
       router.push('/dashboard/profile');
     }
-  }, [user, profile, isDemoUser, loading, router]);
+  }, [user, profile, isDemoUser, loading, router, pathname]);
   
   const handleLogout = async () => {
     await signOut(auth)
@@ -156,8 +158,14 @@ function DashboardLayoutInternal({
     return <UpgradeCard plan="free" />;
   }
 
-  if (loading || (!user) || (user && !isDemoUser && !profile && pathname !== '/dashboard/profile')) {
+  if (loading || (!user)) {
     return null; // or a loading spinner
+  }
+
+  // If user is not a demo user, doesn't have a profile and is not on the profile page, show nothing (or a loader)
+  // This prevents the main layout from flashing before the redirect happens.
+  if (!isDemoUser && !profile && pathname !== '/dashboard/profile') {
+      return null;
   }
 
   return (
@@ -177,7 +185,7 @@ function DashboardLayoutInternal({
                 <Link
                   key={item.label}
                   href={item.disabled ? '#' : item.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''} ${pathname === item.href ? 'bg-muted text-primary' : ''}`}
                   aria-disabled={item.disabled}
                   onClick={(e) => item.disabled && e.preventDefault()}
                 >
