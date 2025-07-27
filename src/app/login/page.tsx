@@ -4,7 +4,6 @@
 import Link from "next/link"
 import { useRouter } from 'next/navigation'
 import React, { useState } from 'react'
-import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -18,7 +17,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Users, Loader2 } from "lucide-react"
 import { useToast } from "@/hooks/use-toast";
-import { auth } from "@/lib/firebase";
 import { useAuth } from "@/hooks/use-auth";
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -76,15 +74,18 @@ export default function LoginPage() {
     }
 
     try {
-      await signInWithEmailAndPassword(auth, email, password)
-      router.push(`/dashboard`)
+      // This is where real authentication would happen
+      // For now, we'll just show an error for non-demo users
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: "Please use a demo account or sign up.",
+      })
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.code === 'auth/operation-not-allowed'
-            ? "Email/Password sign-in is not enabled. Please enable it in the Firebase console."
-            : "Please check your credentials or sign up for a new account.",
+        description: "An unexpected error occurred.",
       })
     } finally {
       setLoading(false)
@@ -93,21 +94,12 @@ export default function LoginPage() {
 
   const handleGoogleLogin = async () => {
     setLoading(true);
-    const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-      router.push('/dashboard');
-    } catch (error: any) {
-       toast({
+     toast({
         variant: "destructive",
-        title: "Google Login Failed",
-        description: error.code === 'auth/operation-not-allowed'
-            ? "Google sign-in is not enabled. Please enable it in the Firebase console."
-            : "Could not log in with Google. Please try again.",
+        title: "Login Failed",
+        description: "Google login is not implemented in this prototype.",
       })
-    } finally {
-      setLoading(false);
-    }
+    setLoading(false);
   }
 
   return (

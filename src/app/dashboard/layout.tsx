@@ -40,8 +40,6 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
-import { signOut } from "firebase/auth";
-import { auth } from "@/lib/firebase";
 
 function UpgradeCard({ plan }: { plan: string }) {
     return (
@@ -112,7 +110,7 @@ function DashboardLayoutInternal({
 }) {
   const router = useRouter()
   const pathname = usePathname()
-  const { user, isDemoUser, profile, loading } = useAuth()
+  const { user, isDemoUser, profile, loading, logout } = useAuth()
   
   useEffect(() => {
     if (!loading && !user) {
@@ -126,7 +124,7 @@ function DashboardLayoutInternal({
   }, [user, profile, isDemoUser, loading, router, pathname]);
   
   const handleLogout = async () => {
-    await signOut(auth)
+    logout()
     router.push('/login')
   }
 

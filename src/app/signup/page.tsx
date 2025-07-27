@@ -4,7 +4,6 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import React, { useState } from "react"
-import { createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -17,8 +16,8 @@ import {
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Users, Loader2 } from "lucide-react"
-import { auth } from "@/lib/firebase"
 import { useToast } from "@/hooks/use-toast"
+import { useAuth } from "@/hooks/use-auth"
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -51,6 +50,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 export default function SignupPage() {
   const router = useRouter()
+  const { setDemoUser } = useAuth();
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [firstName, setFirstName] = useState('')
@@ -62,16 +62,34 @@ export default function SignupPage() {
     e.preventDefault()
     setLoading(true)
     try {
-      await createUserWithEmailAndPassword(auth, email, password)
-      // You can add user profile creation logic here (e.g., save to Firestore)
-      router.push('/dashboard')
+      // In a real app, this would create a user in a database.
+      // For this prototype, we'll simulate it and store in sessionStorage.
+      const newUser = {
+        uid: email, // use email as UID for simplicity
+        email: email,
+        displayName: `${firstName} ${lastName}`,
+      };
+      
+      sessionStorage.setItem('user', JSON.stringify(newUser));
+      sessionStorage.removeItem('isDemoUser');
+
+      // This will cause a re-render in the AuthProvider and update the context
+      // For a smoother transition, we manually update the state here as well
+      // In a real app with a central state manager, this would be handled differently.
+       setDemoUser(newUser);
+
+
+      toast({
+        title: "Account Created!",
+        description: "You will be redirected to create your company profile.",
+      });
+
+      router.push('/dashboard/profile')
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Signup Failed",
-        description: error.code === 'auth/operation-not-allowed' 
-            ? "Email/Password sign-up is not enabled. Please enable it in the Firebase console." 
-            : error.message,
+        description: "An unexpected error occurred.",
       })
     } finally {
       setLoading(false)
@@ -80,21 +98,12 @@ export default function SignupPage() {
 
   const handleGoogleSignup = async () => {
     setLoading(true);
-    const provider = new GoogleAuthProvider();
-    try {
-      await signInWithPopup(auth, provider);
-      router.push('/dashboard');
-    } catch (error: any) {
-      toast({
+    toast({
         variant: "destructive",
-        title: "Google Signup Failed",
-        description: error.code === 'auth/operation-not-allowed'
-            ? "Google sign-in is not enabled. Please enable it in the Firebase console."
-            : "Could not sign up with Google. Please try again.",
+        title: "Signup Failed",
+        description: "Google signup is not implemented in this prototype.",
       })
-    } finally {
-      setLoading(false);
-    }
+    setLoading(false);
   }
 
   return (
