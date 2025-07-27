@@ -1,4 +1,9 @@
+
+"use client"
+
 import Link from "next/link"
+import { useSearchParams } from 'next/navigation'
+import React from 'react';
 import {
   BookText,
   CircleUser,
@@ -21,7 +26,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter
 } from "@/components/ui/card"
 import {
   DropdownMenu,
@@ -34,26 +38,94 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
 
-export default function DashboardLayout({
+function UpgradeCard() {
+    return (
+        <Card>
+            <CardHeader className="p-4">
+                <CardTitle className="font-headline text-lg">Upgrade to Pro</CardTitle>
+                <CardDescription>
+                    Unlock all features and get dedicated support.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+                <Button size="sm" className="w-full" asChild>
+                    <Link href="/dashboard/upgrade">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Upgrade
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    )
+}
+
+function ProSubscriptionCard() {
+    return (
+        <Card className="bg-primary/5 border-primary/20">
+            <CardHeader className="p-4">
+                <CardTitle className="font-headline text-lg flex items-center gap-2">
+                    <Sparkles className="h-5 w-5 text-primary" />
+                    Pro Plan Active
+                </CardTitle>
+                <CardDescription>
+                    You have access to all features. Your plan renews in 25 days.
+                </CardDescription>
+            </CardHeader>
+        </Card>
+    )
+}
+
+function EnterpriseSubscriptionCard() {
+    return (
+        <Card className="bg-primary/5 border-primary/20">
+            <CardHeader className="p-4">
+                <CardTitle className="font-headline text-lg flex items-center gap-2">
+                     <Sparkles className="h-5 w-5 text-primary" />
+                    Enterprise Plan
+                </CardTitle>
+                <CardDescription>
+                    You have enterprise-level access. Contact your account manager for support.
+                </CardDescription>
+            </CardHeader>
+        </Card>
+    )
+}
+
+
+function DashboardLayoutInternal({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const searchParams = useSearchParams()
+  const plan = searchParams.get('plan') || 'free';
+
   const navItems = [
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/dashboard/inventory", label: "Inventory", icon: Warehouse },
-    { href: "/dashboard/sales", label: "Sales", icon: ShoppingCart },
-    { href: "/dashboard/hr", label: "HR Management", icon: Users },
-    { href: "/dashboard/accounting", label: "Accounting", icon: BookText },
-    { href: "/dashboard/crm", label: "CRM", icon: Target },
+    { href: `/dashboard?plan=${plan}`, label: "Dashboard", icon: LayoutDashboard },
+    { href: `/dashboard/inventory?plan=${plan}`, label: "Inventory", icon: Warehouse, disabled: plan === 'free' },
+    { href: `/dashboard/sales?plan=${plan}`, label: "Sales", icon: ShoppingCart, disabled: plan === 'free' },
+    { href: `/dashboard/hr?plan=${plan}`, label: "HR Management", icon: Users, disabled: ['free', 'starter'].includes(plan) },
+    { href: `/dashboard/accounting?plan=${plan}`, label: "Accounting", icon: BookText, disabled: ['free', 'starter'].includes(plan) },
+    { href: `/dashboard/crm?plan=${plan}`, label: "CRM", icon: Target, disabled: plan === 'free' },
   ]
+
+  const renderSubscriptionCard = () => {
+    switch (plan) {
+      case 'pro':
+        return <ProSubscriptionCard />;
+      case 'enterprise':
+        return <EnterpriseSubscriptionCard />;
+      default:
+        return <UpgradeCard />;
+    }
+  }
 
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-            <Link href="/" className="flex items-center gap-2 font-semibold font-headline">
+            <Link href={`/dashboard?plan=${plan}`} className="flex items-center gap-2 font-semibold font-headline">
               <Users className="h-6 w-6 text-primary" />
               <span>erp.io</span>
             </Link>
@@ -63,8 +135,10 @@ export default function DashboardLayout({
               {navItems.map((item) => (
                 <Link
                   key={item.label}
-                  href={item.href}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+                  href={item.disabled ? '#' : item.href}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                  aria-disabled={item.disabled}
+                  onClick={(e) => item.disabled && e.preventDefault()}
                 >
                   <item.icon className="h-4 w-4" />
                   {item.label}
@@ -73,22 +147,7 @@ export default function DashboardLayout({
             </nav>
           </div>
           <div className="mt-auto p-4">
-            <Card>
-              <CardHeader className="p-4">
-                <CardTitle className="font-headline text-lg">Upgrade to Pro</CardTitle>
-                <CardDescription>
-                  Unlock all features and get dedicated support.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-4 pt-0">
-                <Button size="sm" className="w-full" asChild>
-                  <Link href="/dashboard/upgrade">
-                    <Sparkles className="mr-2 h-4 w-4" />
-                    Upgrade
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
+            {renderSubscriptionCard()}
           </div>
         </div>
       </div>
@@ -117,8 +176,10 @@ export default function DashboardLayout({
                 {navItems.map((item) => (
                     <Link
                     key={item.label}
-                    href={item.href}
-                    className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+                    href={item.disabled ? '#' : item.href}
+                    className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    aria-disabled={item.disabled}
+                    onClick={(e) => item.disabled && e.preventDefault()}
                     >
                     <item.icon className="h-5 w-5" />
                     {item.label}
@@ -126,22 +187,7 @@ export default function DashboardLayout({
                 ))}
               </nav>
               <div className="mt-auto">
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="font-headline">Upgrade to Pro</CardTitle>
-                    <CardDescription>
-                      Unlock all features and get dedicated support.
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button size="sm" className="w-full" asChild>
-                      <Link href="/dashboard/upgrade">
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Upgrade
-                      </Link>
-                    </Button>
-                  </CardContent>
-                </Card>
+                {renderSubscriptionCard()}
               </div>
             </SheetContent>
           </Sheet>
@@ -159,8 +205,8 @@ export default function DashboardLayout({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild><Link href="/dashboard/profile">Profile</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href="/dashboard/upgrade">Upgrade</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href={`/dashboard/profile?plan=${plan}`}>Profile</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href={`/dashboard/upgrade?plan=${plan}`}>Upgrade</Link></DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link href="/login">Logout</Link></DropdownMenuItem>
@@ -172,5 +218,17 @@ export default function DashboardLayout({
         </main>
       </div>
     </div>
+  )
+}
+
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <React.Suspense fallback={<div>Loading...</div>}>
+      <DashboardLayoutInternal>{children}</DashboardLayoutInternal>
+    </React.Suspense>
   )
 }

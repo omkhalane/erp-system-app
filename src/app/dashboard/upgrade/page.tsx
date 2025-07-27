@@ -1,4 +1,5 @@
 
+
 import { Check, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -9,19 +10,6 @@ import { Terminal } from "lucide-react";
 
 const plans = [
   {
-    name: "Free",
-    price: 0,
-    description: "View-only access to the dashboard.",
-    features: [
-      "Explore the interface",
-      "View sample data",
-      "Limited access to modules",
-      "Community support",
-    ],
-    popular: false,
-    isFree: true,
-  },
-  {
     name: "Starter",
     price: 20,
     description: "For small teams just getting started.",
@@ -30,6 +18,7 @@ const plans = [
       "Up to 100 invoices",
       "Email Support",
       "Inventory Management (up to 50 products)",
+      "Sales & CRM Modules",
     ],
     popular: false,
     paymentLink: "https://rzp.io/rzp/8lCjiWC",
@@ -44,6 +33,7 @@ const plans = [
       "Priority Support",
       "CRM Integration",
       "HR Management Module",
+      "Accounting Module",
       "AI-Powered Recommendations",
     ],
     popular: true,
@@ -59,6 +49,7 @@ const plans = [
       "Custom Integrations",
       "24/7 Premium Support",
       "On-Premise Deployment Option",
+      "Higher Rate Limits",
     ],
     popular: false,
     paymentLink: "https://rzp.io/rzp/Q6GTJRl",
@@ -77,14 +68,21 @@ export default function UpgradePage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full max-w-7xl">
+       <Alert className="max-w-2xl mb-8">
+            <Terminal className="h-4 w-4" />
+            <AlertTitle>You are currently on the Free plan.</AlertTitle>
+            <AlertDescription>
+               We recommend the <strong>Pro plan</strong> for the best experience and to unlock all features.
+            </AlertDescription>
+        </Alert>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-7xl">
         {plans.map((plan) => (
           <Card
             key={plan.name}
             className={cn(
               "flex flex-col rounded-xl transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
               plan.popular ? "border-2 border-primary shadow-primary/20 shadow-lg" : "border",
-              plan.isFree ? "bg-accent/50" : ""
             )}
           >
             {plan.popular && (
@@ -102,20 +100,10 @@ export default function UpgradePage() {
               <CardDescription>{plan.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow space-y-6 relative z-10">
-              {plan.isFree ? (
-                <Alert>
-                    <Terminal className="h-4 w-4" />
-                    <AlertTitle>We recommend Pro!</AlertTitle>
-                    <AlertDescription>
-                       For the best experience and to unlock all features, choose the Pro plan.
-                    </AlertDescription>
-                </Alert>
-              ) : (
-                <div className="flex items-baseline">
-                  <span className="text-5xl font-bold">${plan.price}</span>
-                  <span className="text-muted-foreground ml-2">/month</span>
-                </div>
-              )}
+              <div className="flex items-baseline">
+                <span className="text-5xl font-bold">${plan.price}</span>
+                <span className="text-muted-foreground ml-2">/month</span>
+              </div>
               <ul className="space-y-3">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-center gap-3">
@@ -130,10 +118,9 @@ export default function UpgradePage() {
                     className="w-full text-lg py-6"
                     variant={plan.popular ? "default" : "outline"}
                     asChild
-                    disabled={plan.isFree}
                 >
                   <Link href={plan.paymentLink || "#"}>
-                    {plan.isFree ? "Choose a Plan" : `Choose ${plan.name}`}
+                    {`Choose ${plan.name}`}
                   </Link>
                 </Button>
             </CardFooter>
