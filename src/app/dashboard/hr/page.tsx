@@ -31,6 +31,8 @@ import {
     TabsList,
     TabsTrigger,
   } from "@/components/ui/tabs"
+import { Calendar } from "@/components/ui/calendar"
+import { Checkbox } from "@/components/ui/checkbox"
 
 const employees = [
   {
@@ -80,15 +82,82 @@ const employees = [
   },
 ]
 
+const leaves = [
+    {
+        name: "Isabella Rodriguez",
+        date: "2023-11-10 to 2023-11-12",
+        reason: "Personal",
+        status: "Approved",
+    },
+    {
+        name: "Jackson Martinez",
+        date: "2023-11-15",
+        reason: "Sick Leave",
+        status: "Pending",
+    },
+    {
+        name: "Sofia Davis",
+        date: "2023-12-20 to 2024-01-05",
+        reason: "Vacation",
+        status: "Approved",
+    }
+]
+
+const tasks = [
+    {
+        id: "TASK-8782",
+        title: "Deploy new feature for Project Phoenix",
+        status: "In Progress",
+        priority: "High",
+        assignee: "Liam Garcia"
+    },
+    {
+        id: "TASK-4321",
+        title: "Design new landing page mockups",
+        status: "Todo",
+        priority: "Medium",
+        assignee: "Isabella Rodriguez"
+    },
+     {
+        id: "TASK-1234",
+        title: "Code review for PR #123",
+        status: "Done",
+        priority: "Low",
+        assignee: "Jackson Martinez"
+    },
+    {
+        id: "TASK-5678",
+        title: "Plan Q1 2024 roadmap",
+        status: "In Progress",
+        priority: "High",
+        assignee: "Sofia Davis"
+    }
+]
+
 export default function HRPage() {
     const getBadgeVariant = (status: string) => {
         switch (status.toLowerCase()) {
             case 'active':
+            case 'approved':
                 return 'default'
             case 'on leave':
+            case 'pending':
                 return 'secondary'
             case 'terminated':
                 return 'destructive'
+            default:
+                return 'outline'
+        }
+    }
+
+    const getTaskPriorityVariant = (priority: string) => {
+        switch (priority.toLowerCase()) {
+            case 'high':
+                return 'destructive'
+            case 'medium':
+                return 'secondary'
+            case 'low':
+                return 'outline'
             default:
                 return 'outline'
         }
@@ -180,10 +249,45 @@ export default function HRPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Attendance</CardTitle>
-                    <CardDescription>Track employee attendance.</CardDescription>
+                    <CardDescription>Track employee attendance for today.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p>Attendance tracking system coming soon.</p>
+                    <div className="grid md:grid-cols-2 gap-8">
+                        <div>
+                             <Calendar
+                                mode="single"
+                                selected={new Date()}
+                                className="rounded-md border"
+                            />
+                        </div>
+                        <div>
+                           <Card>
+                               <CardHeader>
+                                   <CardTitle className="text-lg">Attendance Status</CardTitle>
+                               </CardHeader>
+                               <CardContent>
+                                    <Table>
+                                        <TableHeader>
+                                            <TableRow>
+                                                <TableHead>Employee</TableHead>
+                                                <TableHead>Status</TableHead>
+                                            </TableRow>
+                                        </TableHeader>
+                                        <TableBody>
+                                            {employees.filter(e => e.status === 'Active' || e.status === 'On Leave').map(employee => (
+                                                <TableRow key={employee.email}>
+                                                    <TableCell>{employee.name}</TableCell>
+                                                    <TableCell>
+                                                        <Badge variant={employee.status === 'On Leave' ? 'secondary' : 'default'}>{employee.status === 'On Leave' ? 'On Leave' : 'Present'}</Badge>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))}
+                                        </TableBody>
+                                    </Table>
+                               </CardContent>
+                           </Card>
+                        </div>
+                    </div>
                 </CardContent>
             </Card>
         </TabsContent>
@@ -194,7 +298,46 @@ export default function HRPage() {
                     <CardDescription>Manage employee leave requests.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p>Leave management system coming soon.</p>
+                   <Table>
+                       <TableHeader>
+                           <TableRow>
+                               <TableHead>Employee</TableHead>
+                               <TableHead>Date</TableHead>
+                               <TableHead>Reason</TableHead>
+                               <TableHead>Status</TableHead>
+                               <TableHead><span className="sr-only">Actions</span></TableHead>
+                           </TableRow>
+                       </TableHeader>
+                       <TableBody>
+                           {leaves.map((leave, index) => (
+                               <TableRow key={index}>
+                                   <TableCell>{leave.name}</TableCell>
+                                   <TableCell>{leave.date}</TableCell>
+                                   <TableCell>{leave.reason}</TableCell>
+                                   <TableCell><Badge variant={getBadgeVariant(leave.status) as any}>{leave.status}</Badge></TableCell>
+                                   <TableCell>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button
+                                                aria-haspopup="true"
+                                                size="icon"
+                                                variant="ghost"
+                                                >
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">Toggle menu</span>
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                <DropdownMenuItem>Approve</DropdownMenuItem>
+                                                <DropdownMenuItem>Reject</DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                   </TableCell>
+                               </TableRow>
+                           ))}
+                       </TableBody>
+                   </Table>
                 </CardContent>
             </Card>
         </TabsContent>
@@ -205,7 +348,52 @@ export default function HRPage() {
                     <CardDescription>Assign and track employee tasks.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <p>Task management system coming soon.</p>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-[100px]">Task ID</TableHead>
+                                <TableHead>Title</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Priority</TableHead>
+                                <TableHead>Assignee</TableHead>
+                                <TableHead><span className="sr-only">Actions</span></TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {tasks.map((task) => (
+                                <TableRow key={task.id}>
+                                    <TableCell className="font-medium">{task.id}</TableCell>
+                                    <TableCell>{task.title}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={task.status === "Done" ? "default" : "secondary"}>{task.status}</Badge>
+                                    </TableCell>
+                                    <TableCell>
+                                         <Badge variant={getTaskPriorityVariant(task.priority) as any}>{task.priority}</Badge>
+                                    </TableCell>
+                                     <TableCell>{task.assignee}</TableCell>
+                                    <TableCell>
+                                         <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <Button
+                                                aria-haspopup="true"
+                                                size="icon"
+                                                variant="ghost"
+                                                >
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">Toggle menu</span>
+                                                </Button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end">
+                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
+                                                <DropdownMenuItem>View Details</DropdownMenuItem>
+                                                <DropdownMenuItem>Change Status</DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
         </TabsContent>

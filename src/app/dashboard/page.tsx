@@ -13,6 +13,9 @@ import {
     Warehouse,
     ShoppingCart
 } from "lucide-react"
+import { RecentActivities } from "@/components/dashboard/recent-activities"
+import { SalesChart } from "@/components/dashboard/sales-chart"
+import { LeadsBySourceChart } from "@/components/dashboard/leads-chart"
 
 export default function Dashboard() {
   const kpiData = [
@@ -45,15 +48,34 @@ export default function Dashboard() {
             </Card>
         ))}
       </div>
-      <div className="mt-6">
+      <div className="grid gap-4 mt-6 md:grid-cols-2 lg:grid-cols-7">
+        <Card className="col-span-4">
+          <CardHeader>
+            <CardTitle className="font-headline">Sales Overview</CardTitle>
+          </CardHeader>
+          <CardContent className="pl-2">
+            <SalesChart />
+          </CardContent>
+        </Card>
+        <Card className="col-span-3">
+          <CardHeader>
+            <CardTitle className="font-headline">Recent Activity</CardTitle>
+            <CardDescription>An overview of the latest events in your system.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <RecentActivities />
+          </CardContent>
+        </Card>
+      </div>
+       <div className="mt-6">
         <Card>
-            <CardHeader>
-                <CardTitle className="font-headline">Recent Activity</CardTitle>
-                <CardDescription>An overview of the latest events in your system.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p>Activity feed coming soon...</p>
-            </CardContent>
+          <CardHeader>
+            <CardTitle className="font-headline">Leads by Source</CardTitle>
+             <CardDescription>See where your leads are coming from.</CardDescription>
+          </CardHeader>
+          <CardContent className="pl-2">
+            <LeadsBySourceChart />
+          </CardContent>
         </Card>
       </div>
     </>
