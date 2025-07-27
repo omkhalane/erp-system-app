@@ -32,6 +32,7 @@ const plans = [
       "AI-Powered Recommendations",
     ],
     popular: true,
+    paymentLink: "https://rzp.io/rzp/uDbxVAhN",
   },
   {
     name: "Enterprise",
@@ -45,6 +46,7 @@ const plans = [
       "On-Premise Deployment Option",
     ],
     popular: false,
+    paymentLink: "https://rzp.io/rzp/Q6GTJRl",
   },
 ];
 
@@ -103,7 +105,7 @@ export default function UpgradePage() {
                     variant={plan.popular ? "default" : "outline"}
                     asChild
                 >
-                  <Link href={(plan as any).paymentLink || "/dashboard/profile"}>
+                  <Link href={plan.paymentLink || "/dashboard/profile"}>
                     Choose {plan.name}
                   </Link>
                 </Button>
