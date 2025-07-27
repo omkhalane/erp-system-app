@@ -1,8 +1,10 @@
+
 "use client"
 
 import Link from "next/link"
-import { useSearchParams, useRouter } from 'next/navigation'
-import React, { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+import { signInWithEmailAndPassword } from "firebase/auth";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -14,7 +16,9 @@ import {
 } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Users } from "lucide-react"
+import { Users, Loader2 } from "lucide-react"
+import { useToast } from "@/hooks/use-toast";
+import { auth } from "@/lib/firebase";
 
 function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     return (
@@ -45,45 +49,29 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
 }
 
-function LoginPageInternal() {
+export default function LoginPage() {
   const router = useRouter()
-  const searchParams = useSearchParams()
-  let plan = searchParams.get('plan') || 'free'
-  
-  const [email, setEmail] = React.useState('')
-  const [password, setPassword] = React.useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const { toast } = useToast()
 
-  useEffect(() => {
-    switch (plan) {
-      case 'starter':
-        setEmail('starter@erp.io')
-        setPassword('erpstarter')
-        break;
-      case 'pro':
-        setEmail('pro@erp.io')
-        setPassword('erppro')
-        break;
-      case 'enterprise':
-        setEmail('enterprise@erp.io')
-        setPassword('erpenterprise')
-        break;
-      default:
-        setEmail('')
-        setPassword('')
-        break;
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setLoading(true)
+    try {
+      await signInWithEmailAndPassword(auth, email, password)
+      router.push('/dashboard')
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Login Failed",
+        description: error.message,
+      })
+    } finally {
+      setLoading(false)
     }
-  }, [plan])
-
-  const handleLogin = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    if (email.startsWith('starter')) plan = 'starter';
-    else if (email.startsWith('pro')) plan = 'pro';
-    else if (email.startsWith('enterprise')) plan = 'enterprise';
-    else plan = 'free';
-    
-    router.push(`/dashboard?plan=${plan}`);
   }
-
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -94,17 +82,13 @@ function LoginPageInternal() {
                 <Users className="h-8 w-8 text-primary-foreground" />
              </div>
           </div>
-          <CardTitle className="text-2xl text-center font-headline">Welcome to erp.io</CardTitle>
+          <CardTitle className="text-2xl text-center font-headline">Welcome back</CardTitle>
           <CardDescription className="text-center">
-            Enter your email below to login to your account. <br />
-            Or select a demo account: 
-            <Link href="/login?plan=starter" className="underline p-1">Starter</Link>
-            <Link href="/login?plan=pro" className="underline p-1">Pro</Link>
-            <Link href="/login?plan=enterprise" className="underline p-1">Enterprise</Link>
+            Enter your credentials to access your account.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid gap-4">
+          <form onSubmit={handleLogin} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -114,6 +98,7 @@ function LoginPageInternal() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                disabled={loading}
               />
             </div>
             <div className="grid gap-2">
@@ -132,16 +117,17 @@ function LoginPageInternal() {
                 required 
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                disabled={loading}
               />
             </div>
-            <Button type="submit" className="w-full" onClick={handleLogin}>
-                Login
+            <Button type="submit" className="w-full" disabled={loading}>
+                {loading ? <Loader2 className="animate-spin" /> : "Login"}
             </Button>
-            <Button variant="outline" className="w-full">
+            <Button variant="outline" className="w-full" disabled={loading}>
                 <GoogleIcon className="mr-2" />
                 Login with Google
             </Button>
-          </div>
+          </form>
           <div className="mt-4 text-center text-sm">
             Don&apos;t have an account?{" "}
             <Link href="/signup" className="underline">
@@ -151,14 +137,5 @@ function LoginPageInternal() {
         </CardContent>
       </Card>
     </div>
-  )
-}
-
-
-export default function LoginPage() {
-  return (
-    <React.Suspense fallback={<div>Loading...</div>}>
-      <LoginPageInternal />
-    </React.Suspense>
   )
 }

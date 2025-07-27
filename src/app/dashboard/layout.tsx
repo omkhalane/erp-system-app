@@ -1,10 +1,9 @@
 
-
 "use client"
 
 import Link from "next/link"
-import { useSearchParams } from 'next/navigation'
-import React from 'react';
+import { useSearchParams, useRouter } from 'next/navigation'
+import React, { useEffect } from 'react';
 import {
   BookText,
   CircleUser,
@@ -40,6 +39,9 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/hooks/use-auth";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 
 function UpgradeCard({ plan }: { plan: string }) {
     return (
@@ -108,8 +110,22 @@ function DashboardLayoutInternal({
 }: {
   children: React.ReactNode
 }) {
+  const router = useRouter()
+  const { user } = useAuth()
   const searchParams = useSearchParams()
-  const plan = searchParams.get('plan') || 'free';
+  // This logic should be replaced with actual user data from your database
+  const plan = searchParams.get('plan') || 'free'; 
+  
+  useEffect(() => {
+    if (!user) {
+      router.push('/login');
+    }
+  }, [user, router]);
+  
+  const handleLogout = async () => {
+    await signOut(auth)
+    router.push('/login')
+  }
 
   const navItems = [
     { href: `/dashboard?plan=${plan}`, label: "Dashboard", icon: LayoutDashboard },
@@ -121,14 +137,24 @@ function DashboardLayoutInternal({
   ]
 
   const renderSubscriptionCard = () => {
-    switch (plan) {
-      case 'pro':
-        return <ProSubscriptionCard plan={plan} />;
-      case 'enterprise':
-        return <EnterpriseSubscriptionCard />;
-      default:
-        return <UpgradeCard plan={plan} />;
-    }
+    // In a real app, you'd fetch the user's plan from your database
+    if (user?.email?.startsWith('pro')) return <ProSubscriptionCard plan="pro" />;
+    if (user?.email?.startsWith('enterprise')) return <EnterpriseSubscriptionCard />;
+    if (user?.email?.startsWith('starter')) return <UpgradeCard plan="starter" />;
+    return <UpgradeCard plan="free" />;
+  }
+  
+  const getPlanName = () => {
+    if (user?.email?.startsWith('pro')) return 'pro';
+    if (user?.email?.startsWith('enterprise')) return 'enterprise';
+    if (user?.email?.startsWith('starter')) return 'starter';
+    return 'free';
+  }
+  
+  const currentPlan = getPlanName();
+
+  if (!user) {
+    return null; // or a loading spinner
   }
 
   return (
@@ -136,18 +162,18 @@ function DashboardLayoutInternal({
       <div className="hidden border-r bg-card md:block">
         <div className="flex h-full max-h-screen flex-col gap-2">
           <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-            <Link href={`/dashboard?plan=${plan}`} className="flex items-center gap-2 font-semibold font-headline">
+            <Link href={`/dashboard?plan=${currentPlan}`} className="flex items-center gap-2 font-semibold font-headline">
               <Users className="h-6 w-6 text-primary" />
               <span>erp.io</span>
             </Link>
-            <Badge variant="outline" className="ml-2 capitalize">{plan}</Badge>
+            <Badge variant="outline" className="ml-2 capitalize">{currentPlan}</Badge>
           </div>
           <div className="flex-1">
             <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
-                  href={item.disabled ? '#' : item.href}
+                  href={item.disabled ? '#' : item.href.replace(`plan=${plan}`,`plan=${currentPlan}`)}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                   aria-disabled={item.disabled}
                   onClick={(e) => item.disabled && e.preventDefault()}
@@ -188,7 +214,7 @@ function DashboardLayoutInternal({
                 {navItems.map((item) => (
                     <Link
                     key={item.label}
-                    href={item.disabled ? '#' : item.href}
+                    href={item.disabled ? '#' : item.href.replace(`plan=${plan}`,`plan=${currentPlan}`)}
                     className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                     aria-disabled={item.disabled}
                     onClick={(e) => item.disabled && e.preventDefault()}
@@ -217,11 +243,11 @@ function DashboardLayoutInternal({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild><Link href={`/dashboard/profile?plan=${plan}`}>Profile</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href={`/dashboard/upgrade?plan=${plan}`}>Upgrade</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href={`/dashboard/profile?plan=${currentPlan}`}>Profile</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href={`/dashboard/upgrade?plan=${currentPlan}`}>Upgrade</Link></DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem asChild><Link href="/login">Logout</Link></DropdownMenuItem>
+              <DropdownMenuItem onClick={handleLogout}><LogOut className="mr-2 h-4 w-4" />Logout</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </header>
