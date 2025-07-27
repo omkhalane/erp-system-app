@@ -6,6 +6,7 @@ import { Check, Sparkles, Terminal, ArrowUpCircle } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import React from 'react';
+import { useAuth } from "@/hooks/use-auth";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,8 +65,16 @@ const plans = [
 ];
 
 function UpgradePageInternal() {
-  const searchParams = useSearchParams()
-  const currentPlan = searchParams.get('plan') || 'free';
+  const { user } = useAuth();
+
+  const getPlanName = () => {
+    if (user?.email?.startsWith('pro')) return 'pro';
+    if (user?.email?.startsWith('enterprise')) return 'enterprise';
+    if (user?.email?.startsWith('starter')) return 'starter';
+    return 'free';
+  }
+
+  const currentPlan = getPlanName();
 
   const getAlertContent = () => {
     switch(currentPlan) {

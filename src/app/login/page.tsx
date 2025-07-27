@@ -51,53 +51,26 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 
 function LoginPageInternal() {
   const router = useRouter()
-  const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
-
-  const plan = searchParams.get('plan') || 'free';
-
-  useEffect(() => {
-    switch(plan) {
-      case 'starter':
-        setEmail('starter@erp.io');
-        setPassword('erpstarter');
-        break;
-      case 'pro':
-        setEmail('pro@erp.io');
-        setPassword('erppro');
-        break;
-      case 'enterprise':
-        setEmail('enterprise@erp.io');
-        setPassword('erpro');
-        break;
-      default:
-        setEmail('');
-        setPassword('');
-    }
-  }, [plan]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     try {
       await signInWithEmailAndPassword(auth, email, password)
-      router.push(`/dashboard?plan=${plan}`)
+      router.push(`/dashboard`)
     } catch (error: any) {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: error.message,
+        description: "Please check your credentials or sign up for a new account.",
       })
     } finally {
       setLoading(false)
     }
-  }
-
-  const handleDemoLogin = (demoPlan: string) => {
-    router.push(`/login?plan=${demoPlan}`);
   }
 
   return (
@@ -148,12 +121,10 @@ function LoginPageInternal() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? <Loader2 className="animate-spin" /> : `Login to ${plan.charAt(0).toUpperCase() + plan.slice(1)}`}
+                {loading ? <Loader2 className="animate-spin" /> : "Login"}
             </Button>
-             <div className="flex justify-center items-center gap-2">
-                <Button variant="link" size="sm" onClick={() => handleDemoLogin('starter')}>Starter</Button>
-                <Button variant="link" size="sm" onClick={() => handleDemoLogin('pro')}>Pro</Button>
-                <Button variant="link" size="sm" onClick={() => handleDemoLogin('enterprise')}>Enterprise</Button>
+            <div className="text-center text-sm text-muted-foreground">
+                Use <code className="font-mono">starter@erp.io</code>, <code className="font-mono">pro@erp.io</code>, or <code className="font-mono">enterprise@erp.io</code> for demo access.
             </div>
             <Button variant="outline" className="w-full" disabled={loading}>
                 <GoogleIcon className="mr-2" />
@@ -180,5 +151,3 @@ export default function LoginPage() {
     </React.Suspense>
   )
 }
-
-    
