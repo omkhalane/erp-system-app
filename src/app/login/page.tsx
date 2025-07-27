@@ -152,16 +152,20 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" disabled={loading}>
                 {loading ? <Loader2 className="animate-spin" /> : "Login"}
             </Button>
-           <div className="text-center text-sm text-muted-foreground px-4 max-w-xl mx-auto leading-relaxed">
-  Use a demo account — Google sign-in is disabled due to site inactivity.<br />
-  Use the following emails to log in based on subscription tier:
+          <div className="text-center text-sm text-muted-foreground px-4 max-w-xl mx-auto leading-relaxed">
+  Google sign-in is disabled due to site inactivity.<br />
+  Use one of the following demo accounts to sign in:
   <ul className="mt-2 list-disc list-inside text-left inline-block text-muted-foreground">
     <li><strong>Starter:</strong> <code>starter@erp.io</code></li>
     <li><strong>Pro:</strong> <code>pro@erp.io</code></li>
     <li><strong>Enterprise:</strong> <code>enterprise@erp.io</code></li>
   </ul>
-  <br />
-  To test the <strong>Free</strong> plan, you can sign up using a new account — a demo account will be created automatically.
+  <p className="mt-2">
+    <strong>Note:</strong> All demo accounts accept <em>any password</em>.
+  </p>
+  <p className="mt-2">
+    To try the <strong>Free</strong> version, sign up with a new account — a demo account will be created automatically.
+  </p>
 </div>
 
           </form>
