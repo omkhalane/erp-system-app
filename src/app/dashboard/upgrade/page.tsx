@@ -4,8 +4,23 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Terminal } from "lucide-react";
 
 const plans = [
+  {
+    name: "Free",
+    price: 0,
+    description: "View-only access to the dashboard.",
+    features: [
+      "Explore the interface",
+      "View sample data",
+      "Limited access to modules",
+      "Community support",
+    ],
+    popular: false,
+    isFree: true,
+  },
   {
     name: "Starter",
     price: 20,
@@ -62,17 +77,18 @@ export default function UpgradePage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 w-full max-w-6xl">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 w-full max-w-7xl">
         {plans.map((plan) => (
           <Card
             key={plan.name}
             className={cn(
               "flex flex-col rounded-xl transition-all duration-300 ease-in-out hover:shadow-2xl hover:-translate-y-2 relative overflow-hidden",
-              plan.popular ? "border-2 border-primary shadow-primary/20 shadow-lg" : "border"
+              plan.popular ? "border-2 border-primary shadow-primary/20 shadow-lg" : "border",
+              plan.isFree ? "bg-accent/50" : ""
             )}
           >
             {plan.popular && (
-              <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-bold px-4 py-1 rounded-bl-lg">
+              <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-xs font-bold px-4 py-1 rounded-bl-lg z-20">
                 POPULAR
               </div>
             )}
@@ -86,10 +102,20 @@ export default function UpgradePage() {
               <CardDescription>{plan.description}</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow space-y-6 relative z-10">
-              <div className="flex items-baseline">
-                <span className="text-5xl font-bold">${plan.price}</span>
-                <span className="text-muted-foreground ml-2">/month</span>
-              </div>
+              {plan.isFree ? (
+                <Alert>
+                    <Terminal className="h-4 w-4" />
+                    <AlertTitle>We recommend Pro!</AlertTitle>
+                    <AlertDescription>
+                       For the best experience and to unlock all features, choose the Pro plan.
+                    </AlertDescription>
+                </Alert>
+              ) : (
+                <div className="flex items-baseline">
+                  <span className="text-5xl font-bold">${plan.price}</span>
+                  <span className="text-muted-foreground ml-2">/month</span>
+                </div>
+              )}
               <ul className="space-y-3">
                 {plan.features.map((feature) => (
                   <li key={feature} className="flex items-center gap-3">
@@ -104,9 +130,10 @@ export default function UpgradePage() {
                     className="w-full text-lg py-6"
                     variant={plan.popular ? "default" : "outline"}
                     asChild
+                    disabled={plan.isFree}
                 >
-                  <Link href={plan.paymentLink || "/dashboard/profile"}>
-                    Choose {plan.name}
+                  <Link href={plan.paymentLink || "#"}>
+                    {plan.isFree ? "Choose a Plan" : `Choose ${plan.name}`}
                   </Link>
                 </Button>
             </CardFooter>

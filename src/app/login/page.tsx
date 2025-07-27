@@ -1,6 +1,9 @@
 "use client"
 
 import Link from "next/link"
+import { useSearchParams } from 'next/navigation'
+import React, { useEffect } from 'react'
+
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -42,7 +45,35 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
 }
 
-export default function LoginPage() {
+function LoginPageInternal() {
+  const searchParams = useSearchParams()
+  const plan = searchParams.get('plan')
+  
+  const [email, setEmail] = React.useState('')
+  const [password, setPassword] = React.useState('')
+
+  useEffect(() => {
+    switch (plan) {
+      case 'starter':
+        setEmail('starter@erp.io')
+        setPassword('erpstarter')
+        break;
+      case 'pro':
+        setEmail('pro@erp.io')
+        setPassword('erppro')
+        break;
+      case 'enterprise':
+        setEmail('enterprise@erp.io')
+        setPassword('erpenterprise')
+        break;
+      default:
+        setEmail('')
+        setPassword('')
+        break;
+    }
+  }, [plan])
+
+
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
       <Card className="mx-auto max-w-sm w-full">
@@ -54,7 +85,11 @@ export default function LoginPage() {
           </div>
           <CardTitle className="text-2xl text-center font-headline">Welcome to erp.io</CardTitle>
           <CardDescription className="text-center">
-            Enter your email below to login to your account
+            Enter your email below to login to your account. <br />
+            Or select a demo account: 
+            <Link href="/login?plan=starter" className="underline p-1">Starter</Link>
+            <Link href="/login?plan=pro" className="underline p-1">Pro</Link>
+            <Link href="/login?plan=enterprise" className="underline p-1">Enterprise</Link>
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -66,6 +101,8 @@ export default function LoginPage() {
                 type="email"
                 placeholder="m@example.com"
                 required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div className="grid gap-2">
@@ -78,10 +115,16 @@ export default function LoginPage() {
                   Forgot your password?
                 </Link>
               </div>
-              <Input id="password" type="password" required />
+              <Input 
+                id="password" 
+                type="password" 
+                required 
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
             </div>
-            <Button type="submit" className="w-full">
-              Login
+            <Button type="submit" className="w-full" asChild>
+                <Link href="/dashboard">Login</Link>
             </Button>
             <Button variant="outline" className="w-full">
                 <GoogleIcon className="mr-2" />
@@ -97,5 +140,14 @@ export default function LoginPage() {
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+
+export default function LoginPage() {
+  return (
+    <React.Suspense fallback={<div>Loading...</div>}>
+      <LoginPageInternal />
+    </React.Suspense>
   )
 }
