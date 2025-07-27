@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useSearchParams } from 'next/navigation'
+import { useSearchParams, useRouter } from 'next/navigation'
 import React, { useEffect } from 'react'
 
 import { Button } from "@/components/ui/button"
@@ -46,8 +46,9 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
 }
 
 function LoginPageInternal() {
+  const router = useRouter()
   const searchParams = useSearchParams()
-  const plan = searchParams.get('plan')
+  const plan = searchParams.get('plan') || 'free'
   
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
@@ -72,6 +73,11 @@ function LoginPageInternal() {
         break;
     }
   }, [plan])
+
+  const handleLogin = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    router.push(`/dashboard?plan=${plan}`);
+  }
 
 
   return (
@@ -123,8 +129,8 @@ function LoginPageInternal() {
                 onChange={(e) => setPassword(e.target.value)}
               />
             </div>
-            <Button type="submit" className="w-full" asChild>
-                <Link href="/dashboard">Login</Link>
+            <Button type="submit" className="w-full" onClick={handleLogin}>
+                Login
             </Button>
             <Button variant="outline" className="w-full">
                 <GoogleIcon className="mr-2" />
