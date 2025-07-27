@@ -2,7 +2,7 @@
 "use client"
 
 import Link from "next/link"
-import { useSearchParams, useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import React, { useEffect } from 'react';
 import {
   BookText,
@@ -54,7 +54,7 @@ function UpgradeCard({ plan }: { plan: string }) {
             </CardHeader>
             <CardContent className="p-4 pt-0">
                 <Button size="sm" className="w-full" asChild>
-                    <Link href={`/dashboard/upgrade?plan=${plan}`}>
+                    <Link href={`/dashboard/upgrade`}>
                         <Sparkles className="mr-2 h-4 w-4" />
                         Upgrade
                     </Link>
@@ -78,7 +78,7 @@ function ProSubscriptionCard({ plan }: { plan: string }) {
             </CardHeader>
             <CardContent className="p-4 pt-0">
                  <Button size="sm" className="w-full" asChild>
-                    <Link href={`/dashboard/upgrade?plan=${plan}`}>
+                    <Link href={`/dashboard/upgrade`}>
                         <ArrowUpCircle className="mr-2 h-4 w-4" />
                         Upgrade to Enterprise
                     </Link>
@@ -111,6 +111,7 @@ function DashboardLayoutInternal({
   children: React.ReactNode
 }) {
   const router = useRouter()
+  const pathname = usePathname()
   const { user, isDemoUser, profile, loading } = useAuth()
   
   useEffect(() => {
@@ -155,7 +156,7 @@ function DashboardLayoutInternal({
     return <UpgradeCard plan="free" />;
   }
 
-  if (loading || (!user) || (user && !isDemoUser && !profile && router.pathname !== '/dashboard/profile')) {
+  if (loading || (!user) || (user && !isDemoUser && !profile && pathname !== '/dashboard/profile')) {
     return null; // or a loading spinner
   }
 

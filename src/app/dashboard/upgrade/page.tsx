@@ -4,7 +4,6 @@
 
 import { Check, Sparkles, Terminal, ArrowUpCircle } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import React from 'react';
 import { useAuth } from "@/hooks/use-auth";
 
