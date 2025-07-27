@@ -1,5 +1,6 @@
 
 import { Check, Sparkles } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ const plans = [
       "Inventory Management (up to 50 products)",
     ],
     popular: false,
+    paymentLink: "https://rzp.io/rzp/8lCjiWC",
   },
   {
     name: "Pro",
@@ -45,26 +47,6 @@ const plans = [
     popular: false,
   },
 ];
-
-function RazorpayIcon() {
-    return (
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M5.21484 12.8389L10.7424 12.8389L8.33968 16.6373L5.21484 12.8389Z" fill="white"/>
-        <path d="M12.1982 5.3623L5.21289 17.5H9.2996L14.7749 8.23932L12.1982 5.3623Z" fill="url(#paint0_linear_1_2)"/>
-        <path d="M11.7588 5.3623L14.7749 8.23932L18.7882 17.5H14.7015L11.7588 5.3623Z" fill="url(#paint1_linear_1_2)"/>
-        <defs>
-        <linearGradient id="paint0_linear_1_2" x1="9.9939" y1="5.3623" x2="9.9939" y2="17.5" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#528FF0"/>
-        <stop offset="1" stopColor="#486AB7"/>
-        </linearGradient>
-        <linearGradient id="paint1_linear_1_2" x1="15.2735" y1="5.3623" x2="15.2735" y2="17.5" gradientUnits="userSpaceOnUse">
-        <stop stopColor="#528FF0"/>
-        <stop offset="1" stopColor="#6499F2"/>
-        </linearGradient>
-        </defs>
-      </svg>
-    )
-}
 
 export default function UpgradePage() {
   return (
@@ -119,21 +101,17 @@ export default function UpgradePage() {
                 <Button
                     className="w-full text-lg py-6"
                     variant={plan.popular ? "default" : "outline"}
+                    asChild
                 >
+                  <Link href={(plan as any).paymentLink || "/dashboard/profile"}>
                     Choose {plan.name}
+                  </Link>
                 </Button>
-                <Button
-                    className="w-full text-lg py-6 bg-[#528FF0] hover:bg-[#486AB7] text-white"
-                >
-                    <RazorpayIcon />
-                    Pay with Razorpay
-              </Button>
             </CardFooter>
           </Card>
         ))}
       </div>
        <div className="mt-8 text-center text-sm text-muted-foreground">
-        {/* Placeholder for Razorpay script loading */}
         <p>Secure payments powered by Razorpay.</p>
       </div>
     </div>
