@@ -4,12 +4,12 @@ import { getAuth } from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyD1DO5jaINvuLq2Vl_tnA8WbBEZCc-1Rr0",
+  authDomain: "erpio-72cfm.firebaseapp.com",
+  projectId: "erpio-72cfm",
+  storageBucket: "erpio-72cfm.firebasestorage.app",
+  messagingSenderId: "274707960053",
+  appId: "1:274707960053:web:da61c1e0bd38d268ff35bc"
 };
 
 // Initialize Firebase
