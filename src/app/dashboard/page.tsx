@@ -1,0 +1,61 @@
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import {
+    Activity,
+    CreditCard,
+    DollarSign,
+    Users,
+    Warehouse,
+    ShoppingCart
+} from "lucide-react"
+
+export default function Dashboard() {
+  const kpiData = [
+    { title: "Total Revenue", value: "$45,231.89", change: "+20.1% from last month", icon: DollarSign },
+    { title: "Active Users", value: "+2350", change: "+180.1% from last month", icon: Users },
+    { title: "Sales", value: "+12,234", change: "+19% from last month", icon: CreditCard },
+    { title: "Inventory Count", value: "573", change: "201 since last hour", icon: Warehouse },
+    { title: "Open Invoices", value: "32", change: "+2 since yesterday", icon: ShoppingCart },
+    { title: "Leads", value: "128", change: "+12 this week", icon: Activity },
+  ]
+  
+  return (
+    <>
+      <h1 className="text-3xl font-bold tracking-tight font-headline">Dashboard</h1>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-4">
+        {kpiData.map((kpi, index) => (
+            <Card key={index}>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">
+                        {kpi.title}
+                    </CardTitle>
+                    <kpi.icon className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{kpi.value}</div>
+                    <p className="text-xs text-muted-foreground">
+                        {kpi.change}
+                    </p>
+                </CardContent>
+            </Card>
+        ))}
+      </div>
+      <div className="mt-6">
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline">Recent Activity</CardTitle>
+                <CardDescription>An overview of the latest events in your system.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p>Activity feed coming soon...</p>
+            </CardContent>
+        </Card>
+      </div>
+    </>
+  )
+}
