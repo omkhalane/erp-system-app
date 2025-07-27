@@ -10,7 +10,8 @@ import {
   Target,
   Users,
   Warehouse,
-  Check
+  Check,
+  Sparkles
 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -32,32 +33,6 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { ThemeToggle } from "@/components/theme-toggle"
-
-const SubscriptionTiers = () => {
-    const plans = [
-      { name: "Starter", price: 20, features: ["Basic Analytics", "Up to 100 invoices", "Email Support"] },
-      { name: "Pro", price: 69, features: ["Advanced Analytics", "Unlimited Invoices", "Priority Support", "CRM Integration"], popular: true },
-      { name: "Enterprise", price: 150, features: ["All Pro Features", "Dedicated Account Manager", "Custom Integrations"] }
-    ];
-
-    return (
-        <div className="space-y-2">
-            {plans.map(plan => (
-                <Card key={plan.name} className={`p-2 ${plan.popular ? 'border-primary' : ''}`}>
-                    <div className="flex justify-between items-center">
-                        <div>
-                            <h4 className="font-semibold text-sm">{plan.name}</h4>
-                            <p className="text-lg font-bold">${plan.price}<span className="text-xs font-normal text-muted-foreground">/mo</span></p>
-                        </div>
-                        <Button size="sm" variant={plan.popular ? 'default' : 'outline'} asChild>
-                            <Link href="/dashboard/profile">Choose</Link>
-                        </Button>
-                    </div>
-                </Card>
-            ))}
-        </div>
-    )
-}
 
 export default function DashboardLayout({
   children,
@@ -99,14 +74,19 @@ export default function DashboardLayout({
           </div>
           <div className="mt-auto p-4">
             <Card>
-              <CardHeader className="p-2 pt-0 md:p-4">
+              <CardHeader className="p-4">
                 <CardTitle className="font-headline text-lg">Upgrade to Pro</CardTitle>
                 <CardDescription>
-                  Unlock more features and get dedicated support.
+                  Unlock all features and get dedicated support.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-                <SubscriptionTiers />
+              <CardContent className="p-4 pt-0">
+                <Button size="sm" className="w-full" asChild>
+                  <Link href="/dashboard/upgrade">
+                    <Sparkles className="mr-2 h-4 w-4" />
+                    Upgrade
+                  </Link>
+                </Button>
               </CardContent>
             </Card>
           </div>
@@ -150,11 +130,16 @@ export default function DashboardLayout({
                   <CardHeader>
                     <CardTitle className="font-headline">Upgrade to Pro</CardTitle>
                     <CardDescription>
-                      Unlock more features and get dedicated support.
+                      Unlock all features and get dedicated support.
                     </CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <SubscriptionTiers />
+                    <Button size="sm" className="w-full" asChild>
+                      <Link href="/dashboard/upgrade">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Upgrade
+                      </Link>
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -175,6 +160,7 @@ export default function DashboardLayout({
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link href="/dashboard/profile">Profile</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/dashboard/upgrade">Upgrade</Link></DropdownMenuItem>
               <DropdownMenuItem>Support</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild><Link href="/login">Logout</Link></DropdownMenuItem>
