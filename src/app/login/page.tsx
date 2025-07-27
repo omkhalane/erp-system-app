@@ -2,9 +2,9 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter, useSearchParams } from 'next/navigation'
-import React, { useState, useEffect } from 'react'
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { useRouter } from 'next/navigation'
+import React, { useState } from 'react'
+import { signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -49,7 +49,7 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
 }
 
-function LoginPageInternal() {
+export default function LoginPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -66,10 +66,31 @@ function LoginPageInternal() {
       toast({
         variant: "destructive",
         title: "Login Failed",
-        description: "Please check your credentials or sign up for a new account.",
+        description: error.code === 'auth/operation-not-allowed'
+            ? "Email/Password sign-in is not enabled. Please enable it in the Firebase console."
+            : "Please check your credentials or sign up for a new account.",
       })
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleGoogleLogin = async () => {
+    setLoading(true);
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push('/dashboard');
+    } catch (error: any) {
+       toast({
+        variant: "destructive",
+        title: "Google Login Failed",
+        description: error.code === 'auth/operation-not-allowed'
+            ? "Google sign-in is not enabled. Please enable it in the Firebase console."
+            : "Could not log in with Google. Please try again.",
+      })
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -126,11 +147,11 @@ function LoginPageInternal() {
             <div className="text-center text-sm text-muted-foreground">
                 Use <code className="font-mono">starter@erp.io</code>, <code className="font-mono">pro@erp.io</code>, or <code className="font-mono">enterprise@erp.io</code> for demo access.
             </div>
-            <Button variant="outline" className="w-full" disabled={loading}>
+          </form>
+           <Button variant="outline" className="w-full mt-4" disabled={loading} onClick={handleGoogleLogin}>
                 <GoogleIcon className="mr-2" />
                 Login with Google
             </Button>
-          </form>
           <div className="mt-4 text-center text-sm">
             Don&apos;t have an account?{" "}
             <Link href="/signup" className="underline">
@@ -140,14 +161,5 @@ function LoginPageInternal() {
         </CardContent>
       </Card>
     </div>
-  )
-}
-
-
-export default function LoginPage() {
-  return (
-    <React.Suspense fallback={<div>Loading...</div>}>
-      <LoginPageInternal />
-    </React.Suspense>
   )
 }

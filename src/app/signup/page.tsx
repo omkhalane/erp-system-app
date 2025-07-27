@@ -4,7 +4,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import React, { useState } from "react"
-import { createUserWithEmailAndPassword } from "firebase/auth"
+import { createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider } from "firebase/auth"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -69,10 +69,31 @@ export default function SignupPage() {
       toast({
         variant: "destructive",
         title: "Signup Failed",
-        description: error.message,
+        description: error.code === 'auth/operation-not-allowed' 
+            ? "Email/Password sign-up is not enabled. Please enable it in the Firebase console." 
+            : error.message,
       })
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleGoogleSignup = async () => {
+    setLoading(true);
+    const provider = new GoogleAuthProvider();
+    try {
+      await signInWithPopup(auth, provider);
+      router.push('/dashboard');
+    } catch (error: any) {
+      toast({
+        variant: "destructive",
+        title: "Google Signup Failed",
+        description: error.code === 'auth/operation-not-allowed'
+            ? "Google sign-in is not enabled. Please enable it in the Firebase console."
+            : "Could not sign up with Google. Please try again.",
+      })
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -121,11 +142,11 @@ export default function SignupPage() {
             <Button type="submit" className="w-full" disabled={loading}>
               {loading ? <Loader2 className="animate-spin" /> : "Create an account"}
             </Button>
-            <Button variant="outline" className="w-full" disabled={loading}>
-                <GoogleIcon className="mr-2" />
-                Sign up with Google
-            </Button>
           </form>
+          <Button variant="outline" className="w-full mt-4" disabled={loading} onClick={handleGoogleSignup}>
+              <GoogleIcon className="mr-2" />
+              Sign up with Google
+          </Button>
           <div className="mt-4 text-center text-sm">
             Already have an account?{" "}
             <Link href="/login" className="underline">
