@@ -2,8 +2,8 @@
 "use client"
 
 import Link from "next/link"
-import { useRouter } from 'next/navigation'
-import React, { useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import React, { useState, useEffect } from 'react'
 import { signInWithEmailAndPassword } from "firebase/auth";
 
 import { Button } from "@/components/ui/button"
@@ -49,19 +49,42 @@ function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
     )
 }
 
-export default function LoginPage() {
+function LoginPageInternal() {
   const router = useRouter()
+  const searchParams = useSearchParams()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const { toast } = useToast()
+
+  const plan = searchParams.get('plan') || 'free';
+
+  useEffect(() => {
+    switch(plan) {
+      case 'starter':
+        setEmail('starter@erp.io');
+        setPassword('erpstarter');
+        break;
+      case 'pro':
+        setEmail('pro@erp.io');
+        setPassword('erppro');
+        break;
+      case 'enterprise':
+        setEmail('enterprise@erp.io');
+        setPassword('erpro');
+        break;
+      default:
+        setEmail('');
+        setPassword('');
+    }
+  }, [plan]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     try {
       await signInWithEmailAndPassword(auth, email, password)
-      router.push('/dashboard')
+      router.push(`/dashboard?plan=${plan}`)
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -71,6 +94,10 @@ export default function LoginPage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleDemoLogin = (demoPlan: string) => {
+    router.push(`/login?plan=${demoPlan}`);
   }
 
   return (
@@ -121,8 +148,13 @@ export default function LoginPage() {
               />
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? <Loader2 className="animate-spin" /> : "Login"}
+                {loading ? <Loader2 className="animate-spin" /> : `Login to ${plan.charAt(0).toUpperCase() + plan.slice(1)}`}
             </Button>
+             <div className="flex justify-center items-center gap-2">
+                <Button variant="link" size="sm" onClick={() => handleDemoLogin('starter')}>Starter</Button>
+                <Button variant="link" size="sm" onClick={() => handleDemoLogin('pro')}>Pro</Button>
+                <Button variant="link" size="sm" onClick={() => handleDemoLogin('enterprise')}>Enterprise</Button>
+            </div>
             <Button variant="outline" className="w-full" disabled={loading}>
                 <GoogleIcon className="mr-2" />
                 Login with Google
@@ -139,3 +171,14 @@ export default function LoginPage() {
     </div>
   )
 }
+
+
+export default function LoginPage() {
+  return (
+    <React.Suspense fallback={<div>Loading...</div>}>
+      <LoginPageInternal />
+    </React.Suspense>
+  )
+}
+
+    
