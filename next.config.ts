@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -18,14 +19,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  devIndicators: {
-    buildActivity: false,
-  },
   // The following is a workaround for a Next.js issue with Turbopack and Cloud Workstations.
-  experimental: {
-    // This is required to make Next.js work with Turbopack in a Cloud Workstation.
-    serverComponentsExternalPackages: ['@genkit-ai/googleai'],
-  },
+  // This is required to make Next.js work with Turbopack in a Cloud Workstation.
+  serverExternalPackages: ['@genkit-ai/googleai'],
 };
 
 export default nextConfig;
