@@ -1,0 +1,148 @@
+{
+  "project": {
+    "title": "ERP.io - Enterprise Resource Planning System",
+    "slug": "erp-system-app",
+    "thumbnailImage": {
+      "url": "",
+      "alt": "ERP.io System Dashboard",
+      "instructions": "Drag or paste image here"
+    },
+    "techStack": [
+      {
+        "name": "Next.js",
+        "version": "15.3.3",
+        "category": "Framework"
+      },
+      {
+        "name": "React",
+        "version": "18.3.1",
+        "category": "Library"
+      },
+      {
+        "name": "TypeScript",
+        "version": "5.x",
+        "category": "Language"
+      },
+      {
+        "name": "Firebase",
+        "category": "Backend/Database"
+      },
+      {
+        "name": "Tailwind CSS",
+        "version": "3.4.1",
+        "category": "Styling"
+      },
+      {
+        "name": "Radix UI",
+        "category": "Component Library"
+      },
+      {
+        "name": "React Hook Form",
+        "version": "7.54.2",
+        "category": "Forms"
+      },
+      {
+        "name": "Zod",
+        "version": "3.24.2",
+        "category": "Validation"
+      },
+      {
+        "name": "Recharts",
+        "version": "2.15.1",
+        "category": "Data Visualization"
+      }
+    ],
+    "category": "Enterprise Resource Planning",
+    "shortDescription": "A comprehensive ERP system built with Next.js and Firebase, featuring inventory management, sales invoicing, HR management, accounting, and AI-powered CRM capabilities.",
+    "fullDescription": "ERP.io is a modern, cloud-based Enterprise Resource Planning system designed to streamline business operations for small to medium-sized enterprises. Built with cutting-edge technologies including Next.js 15, React 18, and Firebase, this platform offers a modular approach to managing core business functions.\n\nThe system features a clean, professional interface with an indigo and teal color scheme, ensuring a modern and trustworthy user experience. Each module is carefully designed to provide intuitive navigation and efficient workflows.\n\nKey technical highlights include server-side rendering for optimal performance, real-time data synchronization with Firebase, type-safe development with TypeScript, and a responsive design that works seamlessly across devices. The application leverages modern React patterns with hooks, form validation with Zod, and beautiful UI components from Radix UI and shadcn/ui.\n\nThe modular architecture allows businesses to enable only the features they need, making it flexible and scalable for various use cases. Advanced features include AI-powered lead recommendations in the CRM module, helping sales teams optimize their customer engagement timing.",
+    "keyFeatures": [
+      {
+        "title": "User Authentication",
+        "description": "Secure authentication system supporting email/password and Google sign-in for easy access management"
+      },
+      {
+        "title": "Company Profile Management",
+        "description": "Comprehensive company profile setup with module configuration and GST information management"
+      },
+      {
+        "title": "Inventory Management",
+        "description": "Track product details, quantities, and reorder levels with real-time updates and alerts"
+      },
+      {
+        "title": "Sales Invoicing",
+        "description": "Create and manage professional sales invoices with customer details and product information"
+      },
+      {
+        "title": "HR Management",
+        "description": "Complete employee lifecycle management including roles, salaries, attendance tracking, leave management, and task assignment"
+      },
+      {
+        "title": "Accounting Transactions",
+        "description": "Record and categorize financial transactions with detailed reporting and analysis"
+      },
+      {
+        "title": "AI-Powered CRM",
+        "description": "Lead management system with AI-driven recommendations for optimal customer contact timing, tracking interactions, status, and follow-up actions"
+      },
+      {
+        "title": "Modular Design",
+        "description": "Enable or disable specific modules based on business needs for a tailored experience"
+      },
+      {
+        "title": "Real-time Dashboard",
+        "description": "Comprehensive dashboard with data visualizations and key business metrics at a glance"
+      },
+      {
+        "title": "Responsive Interface",
+        "description": "Modern, mobile-friendly design that works seamlessly across all devices"
+      }
+    ],
+    "screenshots": [
+      {
+        "title": "Dashboard Overview",
+        "url": "",
+        "description": "Main dashboard showing key business metrics and quick actions",
+        "instructions": "Drag or paste image here"
+      },
+      {
+        "title": "Inventory Management",
+        "url": "",
+        "description": "Inventory tracking interface with product details and stock levels",
+        "instructions": "Drag or paste image here"
+      },
+      {
+        "title": "Sales Invoicing",
+        "url": "",
+        "description": "Invoice creation and management interface",
+        "instructions": "Drag or paste image here"
+      },
+      {
+        "title": "HR Management",
+        "url": "",
+        "description": "Employee management dashboard with attendance and task tracking",
+        "instructions": "Drag or paste image here"
+      },
+      {
+        "title": "CRM Leads",
+        "url": "",
+        "description": "Lead management with AI-powered contact recommendations",
+        "instructions": "Drag or paste image here"
+      }
+    ],
+    "liveURL": "",
+    "githubURL": "https://github.com/omkhalane/erp-system-app",
+    "status": "In Development",
+    "featured": true,
+    "projectOrder": 1,
+    "metadata": {
+      "primaryColor": "#4B0082",
+      "backgroundColor": "#F0F0F0",
+      "accentColor": "#008080",
+      "bodyFont": "Inter",
+      "headlineFont": "Space Grotesk",
+      "createdDate": "2026-01-25",
+      "lastUpdated": "2026-01-25",
+      "version": "0.1.0"
+    }
+  }
+}
