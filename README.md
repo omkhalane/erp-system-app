@@ -1,62 +1,130 @@
-# erp.io
+<div align="center">
+  <img src="src/app/icon.svg" width="76" height="76" alt="erp.io logo" />
 
-![erp.io mark](src/app/icon.svg)
+  <h1>erp.io</h1>
+  <p><strong>One workspace. A clearer view of your business.</strong></p>
+  <p>A responsive enterprise resource planning dashboard prototype for inventory, sales, human resources, accounting and customer relationships.</p>
 
-A responsive ERP workspace prototype built with Next.js, TypeScript and Tailwind CSS. Explore the interface with fictional data — no account, password, payment or API key required.
+  <a href="https://omkhalane.github.io/erp-system-app/"><strong>Explore the demo →</strong></a> ·
+  <a href="#getting-started">Get started</a> ·
+  <a href="#architecture">Architecture</a>
 
-[GitHub Pages](https://omkhalane.github.io/erp-system-app/) · [Build and deployment history](https://github.com/omkhalane/erp-system-app/actions)
+  <br /><br />
+  <a href="https://github.com/omkhalane/erp-system-app/actions/workflows/nextjs.yml"><img src="https://github.com/omkhalane/erp-system-app/actions/workflows/nextjs.yml/badge.svg?branch=main" alt="Build and deploy workflow" /></a>
+  <img src="https://img.shields.io/badge/Next.js-15-171717?logo=nextdotjs" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-3-0891B2?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 3" />
+</div>
 
-## Explore the workspace
+---
 
-| Module | Available in this demo |
-| --- | --- |
-| Overview | Sample metrics, sales and lead charts, recent activity |
-| Inventory | Read-only sample products, pricing and stock |
-| Sales | Read-only sample invoices |
-| HR | Sample employees, attendance, leave and tasks |
-| Accounting | Read-only sample transactions |
-| CRM | Read-only sample customer leads |
-| Settings | Edit a fictional company name and tax reference, saved in browser storage |
+## Overview
 
-The demo session is stored in session storage. Settings are local to this browser; other module data is illustrative and read-only. No real authentication, billing, AI integration, database or server-side authorization is implemented. Do not use this app for confidential or operational business data.
+**erp.io** explores how the essential operations of a business can fit into a single, approachable web workspace. It combines a modular dashboard, responsive navigation, sample business records and light/dark appearance in a consistent interface.
 
-## Local development
+The application runs without API credentials, account registration or a backend. Open the demo and explore every module using fictional data.
 
-Use Node.js 20 and npm.
+## Features
+
+| Workspace | Capabilities |
+| :--- | :--- |
+| **Overview** | Illustrative performance indicators, sales visualization, lead sources and recent activity |
+| **Inventory** | Product catalog, stock quantities, pricing and reorder levels |
+| **Sales** | Sample invoices, customer information and payment status |
+| **Human resources** | Employee directory, attendance, leave records and task assignments |
+| **Accounting** | Sample debit and credit transactions and expense categories |
+| **CRM** | Customer leads, company details, pipeline status and contact dates |
+| **Workspace settings** | Editable sample company information persisted locally |
+| **Interface** | Responsive sidebar and mobile navigation, light/dark themes, accessible UI primitives |
+
+> **Demo scope:** Module data is illustrative and read-only. Workspace settings are stored locally in the browser, and the demo session is not real authentication. No payments, AI integrations, server database or secure multi-tenant access are implemented. Never enter confidential business information.
+
+## Technology stack
+
+| Layer | Technology |
+| :--- | :--- |
+| Framework | Next.js App Router, React |
+| Language | TypeScript |
+| UI | Tailwind CSS, Radix UI, shadcn-style components |
+| Visualization | Recharts |
+| Icons | Lucide |
+| Browser state | React context, sessionStorage and localStorage |
+| Build and hosting | GitHub Actions, GitHub Pages, Vercel-compatible Next.js build |
+
+## Getting started
+
+**Prerequisites:** Node.js 20 and npm.
 
 ```bash
+git clone https://github.com/omkhalane/erp-system-app.git
+cd erp-system-app
 npm ci
 npm run dev
 ```
 
-Open http://localhost:9002.
+Open [http://localhost:9002](http://localhost:9002) and select **Open demo workspace**.
 
-```bash
-npm run typecheck
-npm run build
-npm start
+### Available commands
+
+| Command | Purpose |
+| :--- | :--- |
+| `npm run dev` | Start the local development server |
+| `npm run typecheck` | Validate TypeScript |
+| `npm run check` | Run the project type-check command |
+| `npm run build` | Compile the production Next.js application |
+| `npm start` | Serve a completed standard production build |
+
+No environment variables are needed for local development.
+
+## Architecture
+
+```text
+erp-system-app/
+├── .github/workflows/     # Build checks and Pages deployment
+├── docs/                  # Project scope and roadmap
+├── src/
+│   ├── app/               # App Router pages, metadata and global styles
+│   │   └── dashboard/     # ERP modules and workspace settings
+│   ├── components/        # Reusable UI primitives and dashboard charts
+│   ├── hooks/             # Demo session, local settings and notifications
+│   └── lib/               # Shared utilities
+├── next.config.ts         # Standard and static-export configuration
+├── package.json
+└── vercel.json
 ```
+
+The App Router provides the module routes. A client-side context manages entry to the demo and workspace settings. Shared UI primitives maintain consistent styling across screens. Sample datasets are embedded in their respective modules.
 
 ## Deployment
 
-**GitHub Pages:** In repository Settings → Pages, select GitHub Actions as the source. The workflow builds a static export using the repository base path `/erp-system-app`, checks exported routes, and publishes `out/` after both build targets pass. Pull requests run build checks without publishing.
+### GitHub Pages
 
-To reproduce the Pages build locally:
+The [GitHub Actions workflow](https://github.com/omkhalane/erp-system-app/actions/workflows/nextjs.yml) validates TypeScript, builds both deployment targets, checks the exported routes and publishes the static output on successful pushes to `main`.
+
+Set **Settings → Pages → Source** to **GitHub Actions**.
+
+To reproduce the static build locally:
 
 ```bash
 GITHUB_PAGES=true PAGES_BASE_PATH=/erp-system-app npm run build
 ```
 
-**Vercel:** Import this repository with the Next.js framework preset and repository root as the root directory. Use `npm ci` and `npm run build`. Do not set the Pages-specific environment variables on Vercel. No application environment variables are required.
+The generated site is in `out/`.
 
-## Project layout
+### Vercel
 
-- `src/app/` — entry page and ERP module routes
-- `src/components/` — reusable UI and charts
-- `src/hooks/` — demo session, browser settings and notifications
-- `.github/workflows/` — build checks and Pages publishing
-- `docs/blueprint.md` — current scope and future production requirements
+Import the GitHub repository using the **Next.js** framework preset and the repository root. Use the default Next.js output directory, `npm ci` for installation and `npm run build` for compilation. Leave the Pages-specific environment variables unset.
 
-## Production requirements
+## Roadmap
 
-Before using real business data, implement server-backed identity and access control, tenant-isolated persistence, validated write operations, audit logs, billing verification and automated integration tests. The legacy Firebase rules in this repository deny access; they are not a configured backend.
+The next phase would introduce secure authentication and tenant isolation, persistent validated write operations, real reporting and audit history, verified billing where appropriate, and automated browser tests. See [the project blueprint](docs/blueprint.md) for the distinction between the current prototype and future production work.
+
+## Contributing
+
+Issues and improvements are welcome. For a code contribution, create a focused branch, run `npm run typecheck` and `npm run build`, then open a pull request describing the change and its verification.
+
+---
+
+<div align="center">
+  Built by <a href="https://github.com/omkhalane">Om Khalane</a> · <a href="https://github.com/omkhalane/erp-system-app/issues">Report an issue</a>
+</div>
