@@ -1,24 +1,7 @@
-
-import type {NextConfig} from 'next';
-
-const nextConfig: NextConfig = {
-  /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
-      },
-    ],
-  },
+import type { NextConfig } from 'next';
+const pages = process.env.GITHUB_PAGES === 'true';
+const config: NextConfig = {
+  ...(pages ? { output: 'export', basePath: process.env.PAGES_BASE_PATH || '', trailingSlash: true } : {}),
+  images: { unoptimized: true },
 };
-
-export default nextConfig;
+export default config;

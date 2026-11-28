@@ -1,121 +1,61 @@
+"use client";
 
-"use client"
-
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 
-// This can be expanded with more profile fields
-type UserProfile = {
-  companyName: string;
-  gstInfo?: string;
+type UserProfile = { companyName: string; gstInfo?: string };
+type AppUser = { uid: string; email: string | null; displayName: string | null };
+type Auth = {
+  user: AppUser | null; loading: boolean; isDemoUser: boolean;
+  profile: UserProfile | null; setDemoUser: (user: AppUser) => void;
+  saveProfile: (profile: UserProfile) => Promise<void>; logout: () => void;
 };
+const Context = createContext<Auth | null>(null);
+const SESSION = 'erp.io:demo-session:v1';
+const PROFILE = 'erp.io:demo-profile:v1';
+const demo: AppUser = { uid: 'demo', email: null, displayName: 'Demo workspace' };
+const defaultProfile = { companyName: 'Demo Company', gstInfo: '' };
 
-// This will represent our user, whether from Firebase or a demo account
-type AppUser = {
-  uid: string;
-  email: string | null;
-  displayName: string | null;
-};
-
-type AuthContextType = {
-  user: AppUser | null;
-  loading: boolean;
-  isDemoUser: boolean;
-  profile: UserProfile | null;
-  setDemoUser: (user: AppUser) => void;
-  saveProfile: (profile: UserProfile) => Promise<void>;
-  logout: () => void;
-};
-
-const AuthContext = createContext<AuthContextType>({
-  user: null,
-  loading: true,
-  isDemoUser: false,
-  profile: null,
-  setDemoUser: () => {},
-  saveProfile: async () => {},
-  logout: () => {},
-});
-
-// In a real app, you'd use Firestore or another DB
-// For this prototype, we'll use localStorage to persist profile data
-const saveProfileToLocalStorage = (uid: string, profile: UserProfile) => {
-  try {
-    localStorage.setItem(`profile_${uid}`, JSON.stringify(profile));
-  } catch (error) {
-    console.error("Failed to save profile to localStorage", error);
-  }
-};
-
-const getProfileFromLocalStorage = (uid: string): UserProfile | null => {
-  try {
-    const profileStr = localStorage.getItem(`profile_${uid}`);
-    return profileStr ? JSON.parse(profileStr) : null;
-  } catch (error) {
-    console.error("Failed to get profile from localStorage", error);
-    return null;
-  }
-};
-
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AppUser | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [isDemoUser, setIsDemoUser] = useState(false);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Check for a logged-in user in sessionStorage (could be demo or real)
-    const userJson = sessionStorage.getItem('user');
-    if (userJson) {
-      const loggedInUser = JSON.parse(userJson);
-      setUser(loggedInUser);
-      setIsDemoUser(!!sessionStorage.getItem('isDemoUser'));
-      const userProfile = getProfileFromLocalStorage(loggedInUser.uid);
-      setProfile(userProfile);
-    }
-    setLoading(false);
-  }, []);
-
-  const setDemoUser = (demoUser: AppUser) => {
-    sessionStorage.setItem('user', JSON.stringify(demoUser));
-    sessionStorage.setItem('isDemoUser', 'true');
-    setUser(demoUser);
-    setIsDemoUser(true);
-    const demoProfile = { companyName: 'Demo Company', gstInfo: 'DEMO-GST' };
-    saveProfileToLocalStorage(demoUser.uid, demoProfile);
-    setProfile(demoProfile);
-    setLoading(false);
-  };
-  
-  const logout = () => {
-    sessionStorage.removeItem('user');
-    sessionStorage.removeItem('isDemoUser');
-    setUser(null);
-    setIsDemoUser(false);
-    setProfile(null);
-  };
-
-  const saveProfile = useCallback(async (newProfile: UserProfile) => {
-    if (user) {
-      saveProfileToLocalStorage(user.uid, newProfile);
-      setProfile(newProfile);
-    }
-  }, [user]);
-
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <Loader2 className="h-8 w-8 animate-spin" />
-      </div>
-    );
+  function readProfile(): UserProfile {
+    try {
+      const value = JSON.parse(localStorage.getItem(PROFILE) || 'null');
+      if (typeof value?.companyName === 'string' && value.companyName.trim())
+        return { companyName: value.companyName, gstInfo: typeof value.gstInfo === 'string' ? value.gstInfo : '' };
+    } catch {}
+    return defaultProfile;
   }
-
-  return (
-    <AuthContext.Provider value={{ user, loading, isDemoUser, profile, setDemoUser, saveProfile, logout }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SESSION) === '1') {
+        setUser(demo); setProfile(readProfile());
+      }
+    } catch {} finally { setLoading(false); }
+  }, []);
+  function setDemoUser(_user: AppUser) {
+    try { sessionStorage.setItem(SESSION, '1'); } catch {}
+    setUser(demo); setProfile(readProfile());
+  }
+  async function saveProfile(value: UserProfile) {
+    if (!user) throw new Error('Open the demo first.');
+    const name = value.companyName.trim();
+    if (!name || name.length > 100) throw new Error('Enter a company name of 1–100 characters.');
+    const next = { companyName: name, gstInfo: (value.gstInfo || '').trim() };
+    localStorage.setItem(PROFILE, JSON.stringify(next));
+    setProfile(next);
+  }
+  function logout() {
+    try { sessionStorage.removeItem(SESSION); } catch {}
+    setUser(null); setProfile(null);
+  }
+  if (loading) return <div role="status" className="grid min-h-screen place-items-center"><Loader2 className="h-8 w-8 animate-spin" /><span className="sr-only">Loading workspace</span></div>;
+  return <Context.Provider value={{ user, profile, loading, isDemoUser: !!user, setDemoUser, saveProfile, logout }}>{children}</Context.Provider>;
 }
-
-export const useAuth = () => useContext(AuthContext);
+export function useAuth() {
+  const context = useContext(Context);
+  if (!context) throw new Error('useAuth must be used within AuthProvider');
+  return context;
+}

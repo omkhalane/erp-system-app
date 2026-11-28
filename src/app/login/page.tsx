@@ -1,186 +1,39 @@
-
-"use client"
-
-import Link from "next/link"
-import { useRouter } from 'next/navigation'
-import React, { useState } from 'react'
-
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Users, Loader2 } from "lucide-react"
-import { useToast } from "@/hooks/use-toast";
-import { useAuth } from "@/hooks/use-auth";
-
-function GoogleIcon(props: React.SVGProps<SVGSVGElement>) {
-    return (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 48 48"
-        width="24px"
-        height="24px"
-        {...props}
-      >
-        <path
-          fill="#FFC107"
-          d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"
-        />
-        <path
-          fill="#FF3D00"
-          d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"
-        />
-        <path
-          fill="#4CAF50"
-          d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"
-        />
-        <path
-          fill="#1976D2"
-          d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.574l6.19,5.238C42.022,35.545,44,30.308,44,24C44,22.659,43.862,21.35,43.611,20.083z"
-        />
-      </svg>
-    )
-}
-
-const demoUsers = ["starter@erp.io", "pro@erp.io", "enterprise@erp.io"];
+"use client";
+import { useRouter } from 'next/navigation';
+import { LayoutGrid, ArrowRight, Warehouse, ChartNoAxesCombined, Users, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function LoginPage() {
-  const router = useRouter()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [loading, setLoading] = useState(false)
-  const { toast } = useToast()
+  const router = useRouter();
   const { setDemoUser } = useAuth();
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setLoading(true)
-
-    if (demoUsers.includes(email)) {
-        // For demo users, we bypass Firebase Auth and set a demo user object
-        setDemoUser({
-            uid: email, // Use email as a unique ID for demo users
-            email: email,
-            displayName: email.split('@')[0],
-        });
-        router.push(`/dashboard`);
-        return;
-    }
-
-    try {
-      // This is where real authentication would happen
-      // For now, we'll just show an error for non-demo users
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: "Please use a demo account or sign up.",
-      })
-    } catch (error: any) {
-      toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: "An unexpected error occurred.",
-      })
-    } finally {
-      setLoading(false)
-    }
+  function openDemo() {
+    setDemoUser({ uid: 'demo', email: null, displayName: 'Demo workspace' });
+    router.replace('/dashboard');
   }
-
-  const handleGoogleLogin = async () => {
-    setLoading(true);
-     toast({
-        variant: "destructive",
-        title: "Login Failed",
-        description: "Google login is not implemented in this prototype.",
-      })
-    setLoading(false);
-  }
-
   return (
-    <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="mx-auto max-w-sm w-full">
-        <CardHeader>
-          <div className="flex justify-center mb-4">
-             <div className="p-3 bg-primary rounded-full">
-                <Users className="h-8 w-8 text-primary-foreground" />
-             </div>
+    <main className="min-h-screen bg-background p-6 sm:p-10">
+      <header className="mx-auto flex max-w-6xl items-center justify-between">
+        <span className="flex items-center gap-2 text-xl font-bold tracking-tight"><LayoutGrid className="h-6 w-6" />erp.io</span>
+        <ThemeToggle />
+      </header>
+      <section className="mx-auto grid min-h-[75vh] max-w-6xl items-center gap-12 py-12 lg:grid-cols-2">
+        <div className="space-y-6">
+          <span className="inline-flex rounded-full border px-3 py-1 text-xs font-medium">Interactive demo · No account required</span>
+          <h1 className="max-w-xl text-4xl font-bold tracking-tight sm:text-6xl">Your business, in one workspace.</h1>
+          <p className="max-w-lg text-lg leading-relaxed text-muted-foreground">Explore a unified dashboard for inventory, sales, people, accounting and customer relationships using sample business data.</p>
+          <Button size="lg" onClick={openDemo}>Open demo workspace <ArrowRight className="ml-2 h-4 w-4" /></Button>
+          <p className="flex max-w-lg items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />This is a local prototype, not a secure account or live business system. Do not enter confidential information.</p>
+        </div>
+        <div className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Workspace preview</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            {[{name:'Inventory',detail:'Product catalog and stock',Icon:Warehouse},{name:'Sales & finance',detail:'Invoices and transactions',Icon:ChartNoAxesCombined},{name:'People & CRM',detail:'Employees and leads',Icon:Users},{name:'Overview',detail:'Sample business analytics',Icon:LayoutGrid}].map(({name,detail,Icon}) => <div key={name} className="rounded-xl border p-4"><Icon className="mb-4 h-5 w-5 text-muted-foreground"/><h2 className="font-semibold">{name}</h2><p className="mt-1 text-sm text-muted-foreground">{detail}</p></div>)}
           </div>
-          <CardTitle className="text-2xl text-center font-headline">Welcome back</CardTitle>
-          <CardDescription className="text-center">
-            Enter your credentials to access your account.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleLogin} className="grid gap-4">
-            <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="m@example.com"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-            <div className="grid gap-2">
-              <div className="flex items-center">
-                <Label htmlFor="password">Password</Label>
-                <Link
-                  href="#"
-                  className="ml-auto inline-block text-sm underline"
-                >
-                  Forgot your password?
-                </Link>
-              </div>
-              <Input 
-                id="password" 
-                type="password" 
-                required 
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                disabled={loading}
-              />
-            </div>
-            <Button type="submit" className="w-full" disabled={loading}>
-                {loading ? <Loader2 className="animate-spin" /> : "Login"}
-            </Button>
-          <div className="text-center text-sm text-muted-foreground px-4 max-w-xl mx-auto leading-relaxed">
-  Google sign-in is disabled due to site inactivity.<br />
-  Use one of the following demo accounts to sign in:
-  <ul className="mt-2 list-disc list-inside text-left inline-block text-muted-foreground">
-    <li><strong>Starter:</strong> <code>starter@erp.io</code></li>
-    <li><strong>Pro:</strong> <code>pro@erp.io</code></li>
-    <li><strong>Enterprise:</strong> <code>enterprise@erp.io</code></li>
-  </ul>
-  <p className="mt-2">
-    <strong>Note:</strong> All demo accounts accept <em>any password</em>.
-  </p>
-  <p className="mt-2">
-    To try the <strong>Free</strong> version, sign up with a new account — a demo account will be created automatically.
-  </p>
-</div>
-
-          </form>
-           <Button variant="outline" className="w-full mt-4" disabled={loading} onClick={handleGoogleLogin}>
-                <GoogleIcon className="mr-2" />
-                Login with Google
-            </Button>
-          <div className="mt-4 text-center text-sm">
-            Don&apos;t have an account?{" "}
-            <Link href="/signup" className="underline">
-              Sign up
-            </Link>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
-  )
+          <p className="mt-6 text-sm text-muted-foreground">No password, payment or external sign-in is needed.</p>
+        </div>
+      </section>
+    </main>
+  );
 }
