@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { LayoutGrid, ArrowRight, Warehouse, ChartNoAxesCombined, Users, ShieldCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { GitHubLink } from '@/components/github-link';
 import { useAuth } from '@/hooks/use-auth';
 
 export default function LoginPage() {
@@ -16,7 +17,7 @@ export default function LoginPage() {
     <main className="min-h-screen bg-background p-6 sm:p-10">
       <header className="mx-auto flex max-w-6xl items-center justify-between">
         <span className="flex items-center gap-2 text-xl font-bold tracking-tight"><LayoutGrid className="h-6 w-6" />erp.io</span>
-        <ThemeToggle />
+        <div className="flex items-center gap-2"><GitHubLink /><ThemeToggle /></div>
       </header>
       <section className="mx-auto grid min-h-[75vh] max-w-6xl items-center gap-12 py-12 lg:grid-cols-2">
         <div className="space-y-6">

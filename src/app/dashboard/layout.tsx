@@ -6,6 +6,7 @@ import { BookText, LayoutGrid, LayoutDashboard, LogOut, Menu, Settings, Shopping
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { GitHubLink } from '@/components/github-link';
 import { useAuth } from '@/hooks/use-auth';
 
 const nav = [
@@ -37,7 +38,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
         <Sheet open={open} onOpenChange={setOpen}><SheetTrigger asChild><Button variant="outline" size="icon" className="md:hidden" aria-label="Open navigation"><Menu className="h-5 w-5"/></Button></SheetTrigger><SheetContent side="left"><SheetTitle className="mb-6">erp.io workspace</SheetTitle>{navigation}</SheetContent></Sheet>
         <span className="text-sm font-semibold">{nav.find(item=>item.href===active)?.label || 'Workspace'}</span>
         <span className="ml-auto rounded-full border px-2 py-1 text-xs text-muted-foreground">Demo</span>
-        <ThemeToggle/><Button variant="ghost" size="icon" aria-label="Exit demo" onClick={()=>{logout();router.replace('/login')}}><LogOut className="h-4 w-4"/></Button>
+        <GitHubLink /><ThemeToggle/><Button variant="ghost" size="icon" aria-label="Exit demo" onClick={()=>{logout();router.replace('/login')}}><LogOut className="h-4 w-4"/></Button>
       </header>
       <main className="mx-auto flex max-w-[1600px] min-w-0 flex-col gap-4 p-4 lg:gap-6 lg:p-6">{children}</main>
     </div>
