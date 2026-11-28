@@ -1,8 +1,7 @@
-import Image from "next/image"
-import { MoreHorizontal, PlusCircle } from "lucide-react"
+
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+
 import {
   Card,
   CardContent,
@@ -10,13 +9,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   Table,
   TableBody,
@@ -41,7 +33,7 @@ const employees = [
     role: "Project Manager",
     salary: "$95,000",
     status: "Active",
-    avatarUrl: "https://placehold.co/40x40.png",
+
     dataAiHint: "woman portrait",
   },
   {
@@ -50,7 +42,7 @@ const employees = [
     role: "Lead Developer",
     salary: "$120,000",
     status: "Active",
-    avatarUrl: "https://placehold.co/40x40.png",
+
     dataAiHint: "man portrait",
   },
   {
@@ -59,7 +51,7 @@ const employees = [
     role: "UI/UX Designer",
     salary: "$85,000",
     status: "On Leave",
-    avatarUrl: "https://placehold.co/40x40.png",
+
     dataAiHint: "woman face",
   },
   {
@@ -68,7 +60,7 @@ const employees = [
     role: "DevOps Engineer",
     salary: "$110,000",
     status: "Active",
-    avatarUrl: "https://placehold.co/40x40.png",
+
     dataAiHint: "man face",
   },
   {
@@ -77,7 +69,7 @@ const employees = [
     role: "Junior Developer",
     salary: "$70,000",
     status: "Terminated",
-    avatarUrl: "https://placehold.co/40x40.png",
+
     dataAiHint: "person portrait",
   },
 ]
@@ -166,18 +158,11 @@ export default function HRPage() {
   return (
     <>
       <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline">Human Resources</h1>
-        <div className="ml-auto flex items-center gap-2">
-          <Button size="sm" className="h-8 gap-1">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              Add Employee
-            </span>
-          </Button>
-        </div>
+        <h1 className="text-lg font-semibold md:text-2xl font-headline">Human Resources</h1><span className="ml-auto text-xs text-muted-foreground">Sample data · Read only</span>
+        
       </div>
       <Tabs defaultValue="employees">
-        <TabsList>
+        <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="employees">Employees</TabsTrigger>
             <TabsTrigger value="attendance">Attendance</TabsTrigger>
             <TabsTrigger value="leaves">Leaves</TabsTrigger>
@@ -199,9 +184,7 @@ export default function HRPage() {
                         <TableHead className="hidden md:table-cell">Role</TableHead>
                         <TableHead className="hidden md:table-cell">Salary</TableHead>
                         <TableHead>Status</TableHead>
-                        <TableHead>
-                        <span className="sr-only">Actions</span>
-                        </TableHead>
+                        
                     </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -209,7 +192,7 @@ export default function HRPage() {
                         <TableRow key={employee.email}>
                         <TableCell>
                             <div className="flex items-center gap-2">
-                                <Image src={employee.avatarUrl} alt={employee.name} width={40} height={40} className="rounded-full" data-ai-hint={employee.dataAiHint} />
+                                <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">{employee.name.split(" ").map(part=>part[0]).slice(0,2).join("")}</span>
                                 <div className="font-medium">{employee.name}</div>
                             </div>
                         </TableCell>
@@ -218,26 +201,7 @@ export default function HRPage() {
                         <TableCell>
                             <Badge variant={getBadgeVariant(employee.status) as any}>{employee.status}</Badge>
                         </TableCell>
-                        <TableCell>
-                            <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                                <Button
-                                aria-haspopup="true"
-                                size="icon"
-                                variant="ghost"
-                                >
-                                <MoreHorizontal className="h-4 w-4" />
-                                <span className="sr-only">Toggle menu</span>
-                                </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                <DropdownMenuItem>View Profile</DropdownMenuItem>
-                                <DropdownMenuItem>Edit</DropdownMenuItem>
-                                <DropdownMenuItem>Delete</DropdownMenuItem>
-                            </DropdownMenuContent>
-                            </DropdownMenu>
-                        </TableCell>
+                        
                         </TableRow>
                     ))}
                     </TableBody>
@@ -249,7 +213,7 @@ export default function HRPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Attendance</CardTitle>
-                    <CardDescription>Track employee attendance for today.</CardDescription>
+                    <CardDescription>Illustrative employee attendance records.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="grid md:grid-cols-2 gap-8">
@@ -295,7 +259,7 @@ export default function HRPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Leave Management</CardTitle>
-                    <CardDescription>Manage employee leave requests.</CardDescription>
+                    <CardDescription>Sample employee leave requests.</CardDescription>
                 </CardHeader>
                 <CardContent>
                    <Table>
@@ -305,7 +269,7 @@ export default function HRPage() {
                                <TableHead>Date</TableHead>
                                <TableHead>Reason</TableHead>
                                <TableHead>Status</TableHead>
-                               <TableHead><span className="sr-only">Actions</span></TableHead>
+                               
                            </TableRow>
                        </TableHeader>
                        <TableBody>
@@ -315,25 +279,7 @@ export default function HRPage() {
                                    <TableCell>{leave.date}</TableCell>
                                    <TableCell>{leave.reason}</TableCell>
                                    <TableCell><Badge variant={getBadgeVariant(leave.status) as any}>{leave.status}</Badge></TableCell>
-                                   <TableCell>
-                                        <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button
-                                                aria-haspopup="true"
-                                                size="icon"
-                                                variant="ghost"
-                                                >
-                                                <MoreHorizontal className="h-4 w-4" />
-                                                <span className="sr-only">Toggle menu</span>
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
-                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                <DropdownMenuItem>Approve</DropdownMenuItem>
-                                                <DropdownMenuItem>Reject</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                   </TableCell>
+                                   
                                </TableRow>
                            ))}
                        </TableBody>
@@ -345,7 +291,7 @@ export default function HRPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Task Management</CardTitle>
-                    <CardDescription>Assign and track employee tasks.</CardDescription>
+                    <CardDescription>Sample employee task assignments.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Table>
@@ -356,7 +302,7 @@ export default function HRPage() {
                                 <TableHead>Status</TableHead>
                                 <TableHead>Priority</TableHead>
                                 <TableHead>Assignee</TableHead>
-                                <TableHead><span className="sr-only">Actions</span></TableHead>
+                                
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -371,25 +317,7 @@ export default function HRPage() {
                                          <Badge variant={getTaskPriorityVariant(task.priority) as any}>{task.priority}</Badge>
                                     </TableCell>
                                      <TableCell>{task.assignee}</TableCell>
-                                    <TableCell>
-                                         <DropdownMenu>
-                                            <DropdownMenuTrigger asChild>
-                                                <Button
-                                                aria-haspopup="true"
-                                                size="icon"
-                                                variant="ghost"
-                                                >
-                                                <MoreHorizontal className="h-4 w-4" />
-                                                <span className="sr-only">Toggle menu</span>
-                                                </Button>
-                                            </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end">
-                                                <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                                                <DropdownMenuItem>View Details</DropdownMenuItem>
-                                                <DropdownMenuItem>Change Status</DropdownMenuItem>
-                                            </DropdownMenuContent>
-                                        </DropdownMenu>
-                                    </TableCell>
+                                    
                                 </TableRow>
                             ))}
                         </TableBody>

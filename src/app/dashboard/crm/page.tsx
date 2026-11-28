@@ -1,7 +1,6 @@
-import { MoreHorizontal, PlusCircle } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+
 import {
   Card,
   CardContent,
@@ -9,13 +8,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import {
   Table,
   TableBody,
@@ -84,21 +76,14 @@ export default function CRMPage() {
   return (
     <>
       <div className="flex items-center">
-        <h1 className="text-lg font-semibold md:text-2xl font-headline">Leads</h1>
-        <div className="ml-auto flex items-center gap-2">
-          <Button size="sm" className="h-8 gap-1">
-            <PlusCircle className="h-3.5 w-3.5" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              Add Lead
-            </span>
-          </Button>
-        </div>
+        <h1 className="text-lg font-semibold md:text-2xl font-headline">Leads</h1><span className="ml-auto text-xs text-muted-foreground">Sample data · Read only</span>
+        
       </div>
       <Card>
         <CardHeader>
           <CardTitle>Customer Relationship Management</CardTitle>
           <CardDescription>
-            Manage your leads and customer interactions.
+            Explore sample leads and customer interactions.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -109,9 +94,7 @@ export default function CRMPage() {
                 <TableHead className="hidden md:table-cell">Company</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="hidden md:table-cell">Last Contact</TableHead>
-                <TableHead>
-                  <span className="sr-only">Actions</span>
-                </TableHead>
+                
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -123,28 +106,7 @@ export default function CRMPage() {
                     <Badge variant={getBadgeVariant(lead.status) as any}>{lead.status}</Badge>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">{lead.lastContact}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center justify-end gap-2">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            aria-haspopup="true"
-                            size="icon"
-                            variant="ghost"
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                            <span className="sr-only">Toggle menu</span>
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuLabel>Actions</DropdownMenuLabel>
-                          <DropdownMenuItem>View Details</DropdownMenuItem>
-                          <DropdownMenuItem>Log Interaction</DropdownMenuItem>
-                          <DropdownMenuItem>Convert to Customer</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </TableCell>
+                  
                 </TableRow>
               ))}
             </TableBody>

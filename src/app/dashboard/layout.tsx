@@ -1,281 +1,45 @@
+"use client";
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState, type ReactNode } from 'react';
+import { BookText, LayoutGrid, LayoutDashboard, LogOut, Menu, Settings, ShoppingCart, Target, Users, Warehouse, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { useAuth } from '@/hooks/use-auth';
 
-"use client"
-
-import Link from "next/link"
-import { usePathname, useRouter } from 'next/navigation'
-import React, { useEffect } from 'react';
-import {
-  BookText,
-  CircleUser,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Settings,
-  ShoppingCart,
-  Target,
-  Users,
-  Warehouse,
-  Check,
-  Sparkles,
-  ArrowUpCircle
-} from "lucide-react"
-
-import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
-import { ThemeToggle } from "@/components/theme-toggle"
-import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/hooks/use-auth";
-
-function UpgradeCard({ plan }: { plan: string }) {
-    return (
-        <Card>
-            <CardHeader className="p-4">
-                <CardTitle className="font-headline text-lg">Upgrade to Pro</CardTitle>
-                <CardDescription>
-                    Unlock all features and get dedicated support.
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-                <Button size="sm" className="w-full" asChild>
-                    <Link href={`/dashboard/upgrade`}>
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Upgrade
-                    </Link>
-                </Button>
-            </CardContent>
-        </Card>
-    )
-}
-
-function ProSubscriptionCard({ plan }: { plan: string }) {
-    return (
-        <Card className="bg-primary/5 border-primary/20">
-            <CardHeader className="p-4 pb-2">
-                <CardTitle className="font-headline text-lg flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-primary" />
-                    Pro Plan Active
-                </CardTitle>
-                <CardDescription>
-                    You have access to all Pro features.
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="p-4 pt-0">
-                 <Button size="sm" className="w-full" asChild>
-                    <Link href={`/dashboard/upgrade`}>
-                        <ArrowUpCircle className="mr-2 h-4 w-4" />
-                        Upgrade to Enterprise
-                    </Link>
-                </Button>
-            </CardContent>
-        </Card>
-    )
-}
-
-function EnterpriseSubscriptionCard() {
-    return (
-        <Card className="bg-primary/5 border-primary/20">
-            <CardHeader className="p-4">
-                <CardTitle className="font-headline text-lg flex items-center gap-2">
-                     <Sparkles className="h-5 w-5 text-primary" />
-                    Enterprise Plan
-                </CardTitle>
-                <CardDescription>
-                    You have enterprise-level access. Contact your account manager for support.
-                </CardDescription>
-            </CardHeader>
-        </Card>
-    )
-}
-
-
-function DashboardLayoutInternal({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  const router = useRouter()
-  const pathname = usePathname()
-  const { user, isDemoUser, profile, loading, logout } = useAuth()
-  
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    }
-    // If the user is loaded, not a demo user, and has no profile,
-    // force them to the profile page.
-    if (!loading && user && !isDemoUser && !profile && pathname !== '/dashboard/profile') {
-      router.push('/dashboard/profile');
-    }
-  }, [user, profile, isDemoUser, loading, router, pathname]);
-  
-  const handleLogout = async () => {
-    logout()
-    router.push('/login')
-  }
-
-  const getPlanName = () => {
-    if (user?.email?.startsWith('pro')) return 'pro';
-    if (user?.email?.startsWith('enterprise')) return 'enterprise';
-    if (user?.email?.startsWith('starter')) return 'starter';
-    // New users start on a free plan
-    if (user && !isDemoUser) return 'free'; 
-    return 'free';
-  }
-
-  const currentPlan = getPlanName();
-
-  const navItems = [
-    { href: `/dashboard`, label: "Dashboard", icon: LayoutDashboard },
-    { href: `/dashboard/inventory`, label: "Inventory", icon: Warehouse, disabled: currentPlan === 'free' },
-    { href: `/dashboard/sales`, label: "Sales", icon: ShoppingCart, disabled: currentPlan === 'free' },
-    { href: `/dashboard/hr`, label: "HR Management", icon: Users, disabled: ['free', 'starter'].includes(currentPlan) },
-    { href: `/dashboard/accounting`, label: "Accounting", icon: BookText, disabled: ['free', 'starter'].includes(currentPlan) },
-    { href: `/dashboard/crm`, label: "CRM", icon: Target, disabled: currentPlan === 'free' },
-  ]
-
-  const renderSubscriptionCard = () => {
-    // In a real app, you'd fetch the user's plan from your database
-    if (currentPlan === 'pro') return <ProSubscriptionCard plan="pro" />;
-    if (currentPlan === 'enterprise') return <EnterpriseSubscriptionCard />;
-    if (currentPlan === 'starter') return <UpgradeCard plan="starter" />;
-    return <UpgradeCard plan="free" />;
-  }
-
-  if (loading || (!user)) {
-    return null; // or a loading spinner
-  }
-
-  // If user is not a demo user, doesn't have a profile and is not on the profile page, show nothing (or a loader)
-  // This prevents the main layout from flashing before the redirect happens.
-  if (!isDemoUser && !profile && pathname !== '/dashboard/profile') {
-      return null;
-  }
-
-  return (
-    <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
-      <div className="hidden border-r bg-card md:block">
-        <div className="flex h-full max-h-screen flex-col gap-2">
-          <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6">
-            <Link href={`/dashboard`} className="flex items-center gap-2 font-semibold font-headline">
-              <Users className="h-6 w-6 text-primary" />
-              <span>erp.io</span>
-            </Link>
-            <Badge variant="outline" className="ml-2 capitalize">{currentPlan}</Badge>
-          </div>
-          <div className="flex-1">
-            <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
-              {navItems.map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.disabled ? '#' : item.href}
-                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''} ${pathname === item.href ? 'bg-muted text-primary' : ''}`}
-                  aria-disabled={item.disabled}
-                  onClick={(e) => item.disabled && e.preventDefault()}
-                >
-                  <item.icon className="h-4 w-4" />
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-          <div className="mt-auto p-4">
-            {renderSubscriptionCard()}
-          </div>
-        </div>
-      </div>
-      <div className="flex flex-col">
-        <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button
-                variant="outline"
-                size="icon"
-                className="shrink-0 md:hidden"
-              >
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="flex flex-col">
-              <nav className="grid gap-2 text-lg font-medium">
-                <Link
-                  href="#"
-                  className="flex items-center gap-2 text-lg font-semibold mb-4"
-                >
-                  <Users className="h-6 w-6 text-primary" />
-                  <span className="sr-only">erp.io</span>
-                </Link>
-                {navItems.map((item) => (
-                    <Link
-                    key={item.label}
-                    href={item.disabled ? '#' : item.href}
-                    className={`mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-                    aria-disabled={item.disabled}
-                    onClick={(e) => item.disabled && e.preventDefault()}
-                    >
-                    <item.icon className="h-5 w-5" />
-                    {item.label}
-                    </Link>
-                ))}
-              </nav>
-              <div className="mt-auto">
-                {renderSubscriptionCard()}
-              </div>
-            </SheetContent>
-          </Sheet>
-          <div className="w-full flex-1">
-            {/* Can add a search bar here if needed */}
-          </div>
-          <ThemeToggle />
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="secondary" size="icon" className="rounded-full">
-                <CircleUser className="h-5 w-5" />
-                <span className="sr-only">Toggle user menu</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>My Account</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild><Link href={`/dashboard/profile`}>Profile</Link></DropdownMenuItem>
-              <DropdownMenuItem asChild><Link href={`/dashboard/upgrade`}>Upgrade</Link></DropdownMenuItem>
-              <DropdownMenuItem>Support</DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout}><LogOut className="mr-2 h-4 w-4" />Logout</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 bg-background">
-            {children}
-        </main>
-      </div>
+const nav = [
+  { href:'/dashboard', label:'Overview', Icon:LayoutDashboard },
+  { href:'/dashboard/inventory', label:'Inventory', Icon:Warehouse },
+  { href:'/dashboard/sales', label:'Sales', Icon:ShoppingCart },
+  { href:'/dashboard/hr', label:'Human resources', Icon:Users },
+  { href:'/dashboard/accounting', label:'Accounting', Icon:BookText },
+  { href:'/dashboard/crm', label:'CRM', Icon:Target },
+  { href:'/dashboard/profile', label:'Workspace settings', Icon:Settings },
+];
+export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open,setOpen] = useState(false);
+  useEffect(() => { if (!loading && !user) router.replace('/login'); }, [loading,user,router]);
+  const active = pathname?.replace(/\/$/,'');
+  const navigation = <nav aria-label="Workspace navigation" className="grid gap-1">{nav.map(({href,label,Icon}) => <Link key={href} href={href} onClick={() => setOpen(false)} aria-current={active===href?'page':undefined} className={'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors '+(active===href?'bg-primary text-primary-foreground':'text-muted-foreground hover:bg-muted hover:text-foreground')}><Icon className="h-4 w-4 shrink-0"/>{label}</Link>)}</nav>;
+  if (!user || loading) return <div role="status" className="grid min-h-screen place-items-center"><Loader2 className="h-6 w-6 animate-spin"/><span className="sr-only">Opening workspace</span></div>;
+  return <div className="min-h-screen md:grid md:grid-cols-[240px_minmax(0,1fr)]">
+    <aside className="sticky top-0 hidden h-screen flex-col border-r bg-card p-4 md:flex">
+      <Link href="/dashboard" className="mb-8 flex items-center gap-2 px-3 text-xl font-bold"><LayoutGrid className="h-6 w-6"/>erp.io</Link>
+      {navigation}
+      <div className="mt-auto rounded-xl border bg-muted/40 p-4 text-sm"><p className="font-semibold">Demo workspace</p><p className="mt-1 text-muted-foreground">Sample data. No live services or billing.</p></div>
+    </aside>
+    <div className="min-w-0">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur lg:px-6">
+        <Sheet open={open} onOpenChange={setOpen}><SheetTrigger asChild><Button variant="outline" size="icon" className="md:hidden" aria-label="Open navigation"><Menu className="h-5 w-5"/></Button></SheetTrigger><SheetContent side="left"><SheetTitle className="mb-6">erp.io workspace</SheetTitle>{navigation}</SheetContent></Sheet>
+        <span className="text-sm font-semibold">{nav.find(item=>item.href===active)?.label || 'Workspace'}</span>
+        <span className="ml-auto rounded-full border px-2 py-1 text-xs text-muted-foreground">Demo</span>
+        <ThemeToggle/><Button variant="ghost" size="icon" aria-label="Exit demo" onClick={()=>{logout();router.replace('/login')}}><LogOut className="h-4 w-4"/></Button>
+      </header>
+      <main className="mx-auto flex max-w-[1600px] min-w-0 flex-col gap-4 p-4 lg:gap-6 lg:p-6">{children}</main>
     </div>
-  )
-}
-
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
-  return (
-    <React.Suspense fallback={<div>Loading...</div>}>
-      <DashboardLayoutInternal>{children}</DashboardLayoutInternal>
-    </React.Suspense>
-  )
+  </div>;
 }

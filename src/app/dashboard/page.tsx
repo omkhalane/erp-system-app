@@ -30,6 +30,7 @@ export default function Dashboard() {
   return (
     <>
       <h1 className="text-3xl font-bold tracking-tight font-headline">Dashboard</h1>
+      <p className="text-sm text-muted-foreground">Illustrative metrics and activity from sample data, not live business results.</p>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 mt-4">
         {kpiData.map((kpi, index) => (
             <Card key={index}>
@@ -49,7 +50,7 @@ export default function Dashboard() {
         ))}
       </div>
       <div className="grid gap-4 mt-6 md:grid-cols-2 lg:grid-cols-7">
-        <Card className="col-span-4">
+        <Card className="min-w-0 lg:col-span-4">
           <CardHeader>
             <CardTitle className="font-headline">Sales Overview</CardTitle>
           </CardHeader>
@@ -57,7 +58,7 @@ export default function Dashboard() {
             <SalesChart />
           </CardContent>
         </Card>
-        <Card className="col-span-3">
+        <Card className="min-w-0 lg:col-span-3">
           <CardHeader>
             <CardTitle className="font-headline">Recent Activity</CardTitle>
             <CardDescription>An overview of the latest events in your system.</CardDescription>
